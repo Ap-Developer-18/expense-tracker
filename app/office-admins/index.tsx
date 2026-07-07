@@ -1,20 +1,36 @@
-// app/office-admins/index.tsx
 import { PersonnelListScreen } from "@/components/shared/personnel-list-screen";
+import { getOfficeAdmins } from "@/server/office-admin";
+import { useQuery } from "@tanstack/react-query";
 import { UserCheck } from "lucide-react-native";
 
-// TODO: real data (e.g. useOfficeAdmins() hook -> API call)
-const officeAdmins = [
-  { id: "1", name: "Aman Punia", username: "aman_office", date: "2026-07-02" },
-];
-
 export default function OfficeAdminsScreen() {
+  const {
+    data: officeAdmins = [],
+    isLoading,
+    isError,
+  } = useQuery({
+    queryKey: ["office-admins"],
+    queryFn: getOfficeAdmins,
+  });
+
+  if (isLoading) return null;
+
+  if (isError) return null;
+
+  const formattedData = officeAdmins.map((admin) => ({
+    id: admin.id,
+    name: admin.fullName,
+    username: admin.userName,
+    date: admin.createdAt,
+  }));
+
   return (
     <PersonnelListScreen
       title="Office Admins"
       description="Verify system architecture layer"
       icon={UserCheck}
       basePath="/office-admins"
-      data={officeAdmins}
+      data={formattedData}
     />
   );
 }

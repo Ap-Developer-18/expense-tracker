@@ -1,3 +1,4 @@
+import { useAuth } from "@/auth";
 import { Box } from "@/components/ui/box";
 import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
@@ -49,12 +50,12 @@ const systemCards: Card[] = [
 
 export default function SuperAdminDashboard() {
   const router = useRouter();
-
+  const { user } = useAuth();
   return (
     <ScrollView showsVerticalScrollIndicator={false} className="flex-1 pb-6">
       <VStack space="xs" className="mb-6">
         <Heading className="text-2xl text-center font-semibold">
-          Welcome Satish Rawat
+          Welcome {user?.fullName || "Not Found"}
         </Heading>
 
         <Text className="text-sm text-center text-muted-foreground">

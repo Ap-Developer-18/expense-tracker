@@ -1,15 +1,20 @@
-// auth/auth-context.tsx
 import { login as loginApi } from "@/server/auth";
 import { LoginPayload } from "@/types/auth";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import { router } from "expo-router";
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { Role } from "./roles";
+import { setSessionExpiredHandler } from "./session-events";
 
 type User = {
   id: string;
   fullName: string;
   userName: string;
   role: Role;
+  superAdmin?: {
+    id: string;
+    fullName: string;
+  };
 };
 
 type AuthContextType = {
@@ -27,7 +32,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [user, setUser] = useState<User | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
-  // App khulte hi dekho kahin pehle se token/user saved to nahi hai
+  const logout = async () => {
+    await AsyncStorage.removeItem("accessToken");
+    await AsyncStorage.removeItem("user");
+    setUser(null);
+  };
+
   useEffect(() => {
     (async () => {
       try {
@@ -40,6 +50,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         setIsLoading(false);
       }
     })();
+
+    setSessionExpiredHandler(async () => {
+      await logout();
+      router.replace("/login");
+    });
   }, []);
 
   const login = async (data: LoginPayload) => {
@@ -49,15 +64,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       fullName: response.user.fullName,
       userName: response.user.userName,
       role: response.user.role as Role,
+      superAdmin: response.user.superAdmin,
     };
     await AsyncStorage.setItem("user", JSON.stringify(loggedInUser));
     setUser(loggedInUser);
-  };
-
-  const logout = async () => {
-    await AsyncStorage.removeItem("accessToken");
-    await AsyncStorage.removeItem("user");
-    setUser(null);
   };
 
   return (

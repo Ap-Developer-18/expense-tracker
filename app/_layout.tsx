@@ -1,5 +1,3 @@
-// app/_layout.tsx
-
 import { AuthProvider, useAuth } from "@/auth";
 import { Box } from "@/components/ui/box";
 import { GluestackUIProvider } from "@/components/ui/gluestack-ui-provider";
@@ -31,12 +29,17 @@ function RootNavigation() {
   useEffect(() => {
     if (isLoading) return;
 
-    const inLoginScreen = segments[0] === "login";
+    const currentScreen = segments[segments.length - 1];
 
-    if (!isAuthenticated && !inLoginScreen) {
-      router.replace("/login");
-    } else if (isAuthenticated && inLoginScreen) {
-      router.replace("/dashboard");
+    if (isAuthenticated) {
+      if (currentScreen === "login" || currentScreen === "register") {
+        router.replace("/dashboard");
+      }
+      return;
+    }
+
+    if (currentScreen !== "login" && currentScreen !== "register") {
+      router.replace("/register");
     }
   }, [isAuthenticated, isLoading, segments]);
 
@@ -50,7 +53,6 @@ function RootNavigation() {
 
   return (
     <Box className="flex-1 bg-background relative">
-      {/* Header */}
       <Box className="w-full bg-card border-b border-border px-6 py-4 mx-auto max-w-120 z-50">
         <HStack className="justify-between items-center">
           <HStack space="sm" className="items-center">
@@ -63,7 +65,6 @@ function RootNavigation() {
         </HStack>
       </Box>
 
-      {/* Screens */}
       <View className="flex-1 w-full px-6 pb-28 mt-8 mx-auto max-w-120">
         <Slot />
       </View>
@@ -82,7 +83,7 @@ export default function RootLayout() {
   if (!loaded) return null;
 
   return (
-    <GluestackUIProvider mode="system">
+    <GluestackUIProvider mode="light">
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
           <RootNavigation />

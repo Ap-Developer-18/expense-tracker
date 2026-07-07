@@ -29,7 +29,8 @@ export type PersonnelFormValues = z.infer<typeof personnelSchema>;
 
 interface PersonnelCreateFormProps {
   title: string;
-  onCreate: (data: PersonnelFormValues) => Promise<void> | void;
+  isLoading?: boolean;
+  onCreate: (data: PersonnelFormValues) => Promise<void>;
 }
 
 export function PersonnelCreateForm({

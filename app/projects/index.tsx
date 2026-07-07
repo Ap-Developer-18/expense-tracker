@@ -1,4 +1,3 @@
-// app/projects/index.tsx
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
@@ -13,11 +12,9 @@ import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 
 function getLastActiveText(project: Project): string {
   if (project.isActive) return "Active now";
-
   const updated = new Date(project.updatedAt);
   const diffMs = Date.now() - updated.getTime();
   const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24));
-
   if (diffDays < 1) return "Just deactivated";
   if (diffDays === 1) return "Active 1 day ago";
   if (diffDays < 7) return `Active ${diffDays} days ago`;

@@ -1,14 +1,38 @@
-export interface LoginPayload {
+export type LoginPayload = {
   userName: string;
   passcode: string;
-}
+};
 
-export interface LoginResponse {
-  accessToken: string;
-  user: {
+export type RegisterPayload = {
+  fullName: string;
+  userName: string;
+  email: string;
+  phone: string;
+  passcode: string;
+};
+
+export type AuthUser = {
+  id: string;
+  fullName: string;
+  userName: string;
+  role: string;
+  superAdmin?: {
     id: string;
     fullName: string;
-    userName: string;
-    role: string;
   };
-}
+};
+
+export type LoginResponse = {
+  accessToken: string;
+  user: AuthUser;
+};
+
+export type RegisterResponse = {
+  id: string;
+  fullName: string;
+  userName: string;
+  email: string;
+  phone: string;
+  createdAt: string;
+  updatedAt: string;
+};

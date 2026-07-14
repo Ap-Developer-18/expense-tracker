@@ -16,6 +16,23 @@ export function getAccountManagers() {
     .then((res) => res.data);
 }
 
+export function getAccountManagerById(id: string) {
+  return apiClient
+    .get<AccountManager>(`/account-managers/${id}`)
+    .then((res) => res.data);
+}
+
+export function updateAccountManager(
+  id: string,
+  data: Partial<AccountManagerFormValues> & { isActive?: boolean },
+) {
+  return apiClient
+    .patch<AccountManager>(`/account-managers/${id}`, data)
+    .then((res) => res.data);
+}
+
 export function deleteAccountManager(id: string) {
-  return apiClient.delete(`/account-managers/${id}`);
+  return apiClient
+    .delete<{ message: string }>(`/account-managers/${id}`)
+    .then((res) => res.data);
 }

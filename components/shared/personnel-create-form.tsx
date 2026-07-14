@@ -1,6 +1,7 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
-import { X } from "lucide-react-native";
+import { AtSign, Eye, EyeOff, Lock, User, X } from "lucide-react-native";
+import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { TouchableOpacity } from "react-native";
 import { z } from "zod";
@@ -16,7 +17,7 @@ import {
 } from "@/components/ui/form-control";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
-import { Input, InputField } from "@/components/ui/input";
+import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
 
 const personnelSchema = z.object({
@@ -38,6 +39,7 @@ export function PersonnelCreateForm({
   onCreate,
 }: PersonnelCreateFormProps) {
   const router = useRouter();
+  const [showPasscode, setShowPasscode] = useState(false);
   const {
     control,
     handleSubmit,
@@ -59,7 +61,7 @@ export function PersonnelCreateForm({
           Create {title}
         </Heading>
         <TouchableOpacity
-          onPress={() => router.back()}
+          onPress={() => router.push("/office-admin")}
           className="p-2 bg-secondary rounded-xl border border-border"
         >
           <X size={16} color="rgb(var(--foreground))" />
@@ -70,7 +72,7 @@ export function PersonnelCreateForm({
         <VStack space="xl" className="gap-y-5">
           <FormControl isInvalid={!!errors.fullName}>
             <FormControlLabel className="mb-1.5">
-              <FormControlLabelText className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <FormControlLabelText className="text-sm text-muted-foreground">
                 Full Name
               </FormControlLabelText>
             </FormControlLabel>
@@ -79,12 +81,15 @@ export function PersonnelCreateForm({
               name="fullName"
               render={({ field: { onChange, value } }) => (
                 <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                  <InputSlot>
+                    <InputIcon as={User} className="text-muted-foreground" />
+                  </InputSlot>
                   <InputField
                     placeholder="Enter name credentials..."
                     placeholderTextColor="rgb(var(--muted-foreground))"
                     value={value}
                     onChangeText={onChange}
-                    className="p-3.5 text-sm font-regular text-foreground"
+                    className="pl-0! p-3.5 text-sm font-regular text-foreground"
                   />
                 </Input>
               )}
@@ -98,7 +103,7 @@ export function PersonnelCreateForm({
 
           <FormControl isInvalid={!!errors.userName}>
             <FormControlLabel className="mb-1.5">
-              <FormControlLabelText className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <FormControlLabelText className="text-sm text-muted-foreground">
                 User Name
               </FormControlLabelText>
             </FormControlLabel>
@@ -107,12 +112,15 @@ export function PersonnelCreateForm({
               name="userName"
               render={({ field: { onChange, value } }) => (
                 <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                  <InputSlot>
+                    <InputIcon as={AtSign} className="text-muted-foreground" />
+                  </InputSlot>
                   <InputField
                     placeholder="Define account string handler..."
                     placeholderTextColor="rgb(var(--muted-foreground))"
                     value={value}
                     onChangeText={onChange}
-                    className="p-3.5 text-sm font-regular text-foreground"
+                    className="pl-0! p-3.5 text-sm font-regular text-foreground"
                   />
                 </Input>
               )}
@@ -126,7 +134,7 @@ export function PersonnelCreateForm({
 
           <FormControl isInvalid={!!errors.passcode}>
             <FormControlLabel className="mb-1.5">
-              <FormControlLabelText className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <FormControlLabelText className="text-sm text-muted-foreground">
                 Pass code
               </FormControlLabelText>
             </FormControlLabel>
@@ -135,14 +143,26 @@ export function PersonnelCreateForm({
               name="passcode"
               render={({ field: { onChange, value } }) => (
                 <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                  <InputSlot>
+                    <InputIcon as={Lock} className="text-muted-foreground" />
+                  </InputSlot>
                   <InputField
-                    secureTextEntry
+                    secureTextEntry={!showPasscode}
                     placeholder="••••••••"
                     placeholderTextColor="rgb(var(--muted-foreground))"
                     value={value}
                     onChangeText={onChange}
-                    className="p-3.5 text-sm font-regular text-foreground"
+                    className="pl-0! p-3.5 text-sm font-regular text-foreground"
                   />
+                  <InputSlot
+                    className="pr-3.5"
+                    onPress={() => setShowPasscode((prev) => !prev)}
+                  >
+                    <InputIcon
+                      as={showPasscode ? EyeOff : Eye}
+                      className="text-muted-foreground"
+                    />
+                  </InputSlot>
                 </Input>
               )}
             />

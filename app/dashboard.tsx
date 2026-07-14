@@ -1,6 +1,7 @@
 import { useAuth } from "@/auth";
 import { Role } from "@/auth/roles";
 import { Box } from "@/components/ui/box";
+import AccountManagerDashboard from "@/modules/account-manager";
 import FieldManagerDashboard from "@/modules/field-manager";
 import OfficeAdminDashboard from "@/modules/office-admin";
 import SuperAdminDashboard from "@/modules/super-admin";
@@ -17,7 +18,7 @@ export default function Dashboard() {
           case Role.OFFICE_ADMIN:
             return <OfficeAdminDashboard />;
           case Role.ACCOUNT_MANAGER:
-            return "";
+            return <AccountManagerDashboard />;
           case Role.FIELD_MANAGER:
             return <FieldManagerDashboard />;
           default:

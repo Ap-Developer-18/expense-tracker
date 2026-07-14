@@ -5,6 +5,7 @@ export type LoginPayload = {
 
 export type RegisterPayload = {
   fullName: string;
+  companyName: string;
   userName: string;
   email: string;
   phone: string;
@@ -30,6 +31,7 @@ export type LoginResponse = {
 export type RegisterResponse = {
   id: string;
   fullName: string;
+  companyName: string;
   userName: string;
   email: string;
   phone: string;

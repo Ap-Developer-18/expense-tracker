@@ -11,6 +11,23 @@ export function getOfficeAdmins() {
   return apiClient.get<OfficeAdmin[]>("/office-admins").then((res) => res.data);
 }
 
+export function getOfficeAdminById(id: string) {
+  return apiClient
+    .get<OfficeAdmin>(`/office-admins/${id}`)
+    .then((res) => res.data);
+}
+
+export function updateOfficeAdmin(
+  id: string,
+  data: Partial<OfficeAdminFormValues> & { isActive?: boolean },
+) {
+  return apiClient
+    .patch<OfficeAdmin>(`/office-admins/${id}`, data)
+    .then((res) => res.data);
+}
+
 export function deleteOfficeAdmin(id: string) {
-  return apiClient.delete(`/office-admins/${id}`);
+  return apiClient
+    .delete<{ message: string }>(`/office-admins/${id}`)
+    .then((res) => res.data);
 }

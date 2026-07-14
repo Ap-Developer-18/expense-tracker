@@ -9,11 +9,12 @@ import {
   FormControlLabelText,
 } from "@/components/ui/form-control";
 import { Heading } from "@/components/ui/heading";
-import { Input, InputField } from "@/components/ui/input";
+import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
+import { Eye, EyeOff, Lock, User } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { z } from "zod";
@@ -30,6 +31,7 @@ export default function LoginScreen() {
   const { login } = useAuth();
   const [serverError, setServerError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [showPasscode, setShowPasscode] = useState(false);
 
   const {
     control,
@@ -56,22 +58,22 @@ export default function LoginScreen() {
   };
 
   return (
-    <Box className="flex-1 bg-background justify-center">
-      <VStack space="xl" className="gap-y-6">
+    <Box className="flex-1 bg-background justify-center px-4">
+      <VStack space="xl" className="gap-y-2">
         <VStack space="xs" className="items-center mb-2">
-          <Heading className="text-2xl font-bold text-foreground">
+          <Heading className="text-3xl font-bold text-foreground tracking-tight">
             Welcome Back
           </Heading>
           <Text className="text-sm text-muted-foreground">
-            Sign in to continue
+            Sign in to continue to your account
           </Text>
         </VStack>
 
-        <Box className="bg-card border border-border p-6 rounded-2xl shadow-sm">
+        <Box className="bg-card border border-border p-6 rounded-2xl shadow-md">
           <VStack space="xl" className="gap-y-5">
             <FormControl isInvalid={!!errors.userName}>
               <FormControlLabel className="mb-1.5">
-                <FormControlLabelText className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <FormControlLabelText className="text-sm text-muted-foreground">
                   User Name
                 </FormControlLabelText>
               </FormControlLabel>
@@ -80,13 +82,18 @@ export default function LoginScreen() {
                 name="userName"
                 render={({ field: { onChange, value } }) => (
                   <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                    <InputSlot>
+                      <InputIcon as={User} className="text-muted-foreground" />
+                    </InputSlot>
                     <InputField
                       placeholder="superadmin"
                       placeholderTextColor="rgb(var(--muted-foreground))"
                       value={value}
                       onChangeText={onChange}
                       autoCapitalize="none"
-                      className="p-3.5 text-sm font-regular text-foreground"
+                      autoCorrect={false}
+                      autoComplete="username"
+                      className="p-3.5 pl-0 text-sm font-regular text-foreground"
                     />
                   </Input>
                 )}
@@ -100,7 +107,7 @@ export default function LoginScreen() {
 
             <FormControl isInvalid={!!errors.passcode}>
               <FormControlLabel className="mb-1.5">
-                <FormControlLabelText className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+                <FormControlLabelText className="text-sm text-muted-foreground">
                   Passcode
                 </FormControlLabelText>
               </FormControlLabel>
@@ -109,14 +116,29 @@ export default function LoginScreen() {
                 name="passcode"
                 render={({ field: { onChange, value } }) => (
                   <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                    <InputSlot>
+                      <InputIcon as={Lock} className="text-muted-foreground" />
+                    </InputSlot>
                     <InputField
-                      secureTextEntry
+                      secureTextEntry={!showPasscode}
                       placeholder="••••••••"
                       placeholderTextColor="rgb(var(--muted-foreground))"
                       value={value}
                       onChangeText={onChange}
-                      className="p-3.5 text-sm font-regular text-foreground"
+                      autoCapitalize="none"
+                      autoCorrect={false}
+                      autoComplete="password"
+                      className="p-3.5 pl-0 text-sm font-regular text-foreground"
                     />
+                    <InputSlot
+                      className="pr-3.5"
+                      onPress={() => setShowPasscode((prev) => !prev)}
+                    >
+                      <InputIcon
+                        as={showPasscode ? EyeOff : Eye}
+                        className="text-muted-foreground"
+                      />
+                    </InputSlot>
                   </Input>
                 )}
               />
@@ -138,8 +160,9 @@ export default function LoginScreen() {
               size="lg"
               onPress={handleSubmit(onSubmit)}
               disabled={isSubmitting}
+              className="rounded-xl"
             >
-              <ButtonText>
+              <ButtonText className="font-semibold">
                 {isSubmitting ? "Signing in..." : "Login"}
               </ButtonText>
             </Button>

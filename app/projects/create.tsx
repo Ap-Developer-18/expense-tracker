@@ -9,13 +9,13 @@ import {
 } from "@/components/ui/form-control";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
-import { Input, InputField } from "@/components/ui/input";
+import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
 import { createProject } from "@/server/projects";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { X } from "lucide-react-native";
+import { FolderKanban, MapPin, X } from "lucide-react-native";
 import { Controller, useForm } from "react-hook-form";
 import { TouchableOpacity } from "react-native";
 import { z } from "zod";
@@ -73,7 +73,7 @@ export default function CreateProject() {
         <VStack space="xl" className="gap-y-5">
           <FormControl isInvalid={!!errors.fullName}>
             <FormControlLabel className="mb-1.5">
-              <FormControlLabelText className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <FormControlLabelText className="text-sm text-muted-foreground">
                 Name of Project
               </FormControlLabelText>
             </FormControlLabel>
@@ -82,12 +82,18 @@ export default function CreateProject() {
               name="fullName"
               render={({ field: { onChange, value } }) => (
                 <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                  <InputSlot>
+                    <InputIcon
+                      as={FolderKanban}
+                      className="text-muted-foreground"
+                    />
+                  </InputSlot>
                   <InputField
                     placeholder="Enter project blueprint title..."
                     placeholderTextColor="rgb(var(--muted-foreground))"
                     value={value}
                     onChangeText={onChange}
-                    className="p-3.5 text-sm font-regular text-foreground"
+                    className="pl-0! p-3 text-sm font-regular text-foreground"
                   />
                 </Input>
               )}
@@ -101,7 +107,7 @@ export default function CreateProject() {
 
           <FormControl isInvalid={!!errors.location}>
             <FormControlLabel className="mb-1.5">
-              <FormControlLabelText className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
+              <FormControlLabelText className="text-sm text-muted-foreground">
                 Location
               </FormControlLabelText>
             </FormControlLabel>
@@ -110,12 +116,15 @@ export default function CreateProject() {
               name="location"
               render={({ field: { onChange, value } }) => (
                 <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                  <InputSlot>
+                    <InputIcon as={MapPin} className="text-muted-foreground" />
+                  </InputSlot>
                   <InputField
                     placeholder="Specify target location coordinates..."
                     placeholderTextColor="rgb(var(--muted-foreground))"
                     value={value}
                     onChangeText={onChange}
-                    className="p-3.5 text-sm font-regular text-foreground"
+                    className="pl-0! p-3 text-sm font-regular text-foreground"
                   />
                 </Input>
               )}
@@ -132,7 +141,7 @@ export default function CreateProject() {
             disabled={isPending}
             className="bg-primary py-4 rounded-xl mt-4 items-center justify-center h-auto shadow-sm"
           >
-            <ButtonText className="text-black font-semibold text-sm">
+            <ButtonText>
               {isPending ? "Saving..." : "Save Asset Data"}
             </ButtonText>
           </Button>

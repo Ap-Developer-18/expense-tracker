@@ -3,12 +3,17 @@ import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
-import { getProjects, updateProject } from "@/server/projects";
+import { getProjects } from "@/server/projects";
 import { Project } from "@/types/project";
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { ArrowLeft, Plus, ToggleLeft, ToggleRight } from "lucide-react-native";
-import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
+import { ArrowLeft, Plus } from "lucide-react-native";
+import {
+  ActivityIndicator,
+  Image,
+  ScrollView,
+  TouchableOpacity,
+} from "react-native";
 
 function getLastActiveText(project: Project): string {
   if (project.isActive) return "Active now";
@@ -24,7 +29,6 @@ function getLastActiveText(project: Project): string {
 
 export default function ProjectsScreen() {
   const router = useRouter();
-  const queryClient = useQueryClient();
 
   const {
     data: projectsList,
@@ -36,21 +40,7 @@ export default function ProjectsScreen() {
     queryFn: () => getProjects(),
   });
 
-  const toggleMutation = useMutation({
-    mutationFn: ({ id, isActive }: { id: string; isActive: boolean }) =>
-      updateProject(id, { isActive }),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-    },
-    onError: (err) => {
-      console.log("Failed to toggle project status", err);
-    },
-  });
-
-  const toggleProjectStatus = (project: Project, e: any) => {
-    e.stopPropagation();
-    toggleMutation.mutate({ id: project.id, isActive: !project.isActive });
-  };
+  const hasProjects = !!projectsList && projectsList.length > 0;
 
   return (
     <Box className="flex-1 bg-background">
@@ -67,12 +57,14 @@ export default function ProjectsScreen() {
           </Heading>
         </HStack>
 
-        <TouchableOpacity
-          onPress={() => router.push("/projects/create")}
-          className="size-10 bg-primary rounded-xl items-center justify-center shadow-sm active:opacity-90"
-        >
-          <Plus size={20} className="text-secondary" />
-        </TouchableOpacity>
+        {hasProjects && (
+          <TouchableOpacity
+            onPress={() => router.push("/projects/create")}
+            className="size-10 bg-primary rounded-xl items-center justify-center shadow-sm active:opacity-90"
+          >
+            <Plus size={20} className="text-secondary" />
+          </TouchableOpacity>
+        )}
       </HStack>
 
       {isLoading ? (
@@ -85,68 +77,88 @@ export default function ProjectsScreen() {
             {(error as any)?.message || "Failed to load projects"}
           </Text>
         </Box>
-      ) : !projectsList || projectsList.length === 0 ? (
-        <Box className="flex-1 items-center justify-center">
-          <Text className="text-sm text-muted-foreground">
-            No projects yet. Tap + to create one.
-          </Text>
+      ) : !hasProjects ? (
+        <Box className="flex-1 items-center justify-center px-8">
+          <VStack space="md" className="items-center gap-y-4">
+            <Image
+              source={require("@/assets/no-data.svg")}
+              className="w-80!"
+              resizeMode="contain"
+            />
+            <VStack space="xs" className="items-center gap-y-1">
+              <Text className="text-base font-semibold text-foreground">
+                No projects yet
+              </Text>
+              <Text className="text-sm text-muted-foreground text-center">
+                Create your first project to get started with your workspace.
+              </Text>
+            </VStack>
+            <TouchableOpacity
+              onPress={() => router.push("/projects/create")}
+              className="flex-row items-center gap-x-2 bg-primary px-5 py-3 rounded-xl shadow-sm active:opacity-90 mt-2"
+            >
+              <Plus size={18} className="text-secondary" />
+              <Text className="text-sm font-semibold text-secondary">
+                Create Project
+              </Text>
+            </TouchableOpacity>
+          </VStack>
         </Box>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
           <VStack space="md" className="gap-y-2.5">
-            {projectsList.map((proj) => (
+            {projectsList!.map((proj) => (
               <TouchableOpacity
                 key={proj.id}
                 onPress={() => router.push(`/projects/${proj.id}`)}
-                className={`w-full bg-card border p-5 rounded-2xl flex-row justify-between items-center ${
-                  proj.isActive
-                    ? "border-border"
-                    : "border-border/40 opacity-75"
-                }`}
+                activeOpacity={0.85}
+                className="mb-4 rounded-xl border border-border bg-card p-5 shadow-sm"
               >
-                <VStack space="xs" className="flex-1">
-                  <HStack className="items-center gap-x-2">
-                    <Text className="text-base font-semibold text-foreground">
-                      {proj.name}
-                    </Text>
+                <HStack className="justify-between items-start">
+                  <HStack className="flex-1 gap-x-3">
+                    {/* Status Dot */}
                     <Box
-                      className={`px-1.5 py-0.5 rounded-md ${
-                        proj.isActive ? "bg-primary/10" : "bg-muted"
+                      className={`h-12 w-1.5 rounded-full ${
+                        proj.isActive ? "bg-emerald-500" : "bg-red-500"
                       }`}
-                    >
-                      <Text
-                        className={`text-[10px] font-bold uppercase ${
-                          proj.isActive
-                            ? "text-primary"
-                            : "text-muted-foreground"
-                        }`}
-                      >
-                        {proj.isActive ? "Active" : "Inactive"}
-                      </Text>
-                    </Box>
-                  </HStack>
-                  <Text className="text-xs text-muted-foreground">
-                    {getLastActiveText(proj)}
-                  </Text>
-                </VStack>
+                    />
 
-                <HStack className="items-center gap-x-4">
-                  <TouchableOpacity
-                    onPress={(e) => toggleProjectStatus(proj, e)}
-                    className="p-1"
-                  >
-                    {proj.isActive ? (
-                      <ToggleRight size={28} color="rgb(var(--primary))" />
-                    ) : (
-                      <ToggleLeft
-                        size={28}
-                        color="rgb(var(--muted-foreground))"
-                      />
-                    )}
-                  </TouchableOpacity>
-                  <Text className="text-xs text-primary font-medium">
-                    Configure
-                  </Text>
+                    <VStack className="flex-1">
+                      <HStack className="items-center gap-x-2">
+                        <Text className="text-lg font-bold text-foreground">
+                          {proj.name}
+                        </Text>
+
+                        <Box
+                          className={`px-3 py-1 rounded-full ${
+                            proj.isActive
+                              ? "bg-emerald-500/15 border border-emerald-500/30"
+                              : "bg-red-500/10 border border-red-500/20"
+                          }`}
+                        >
+                          <Text
+                            className={`text-[11px] font-bold ${
+                              proj.isActive
+                                ? "text-emerald-500"
+                                : "text-red-500"
+                            }`}
+                          >
+                            ● {proj.isActive ? "ACTIVE" : "INACTIVE"}
+                          </Text>
+                        </Box>
+                      </HStack>
+
+                      <Text className="mt-1 text-sm text-muted-foreground">
+                        {getLastActiveText(proj)}
+                      </Text>
+                    </VStack>
+                  </HStack>
+
+                  <Box className="bg-primary/10 px-3 py-2 rounded-xl">
+                    <Text className="text-primary text-xs font-semibold">
+                      Configure →
+                    </Text>
+                  </Box>
                 </HStack>
               </TouchableOpacity>
             ))}

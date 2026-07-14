@@ -15,7 +15,7 @@ import { register as registerApi } from "@/server/auth";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { Building2 } from "lucide-react-native";
+import { Building2, Eye, EyeOff } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { Pressable, View } from "react-native";
@@ -23,6 +23,7 @@ import { z } from "zod";
 
 const registerSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
+  companyName: z.string().min(1, "Company name is required"),
   userName: z.string().min(1, "User name is required"),
   email: z.string().email("Enter a valid email"),
   phone: z.string().min(10, "Enter a valid phone number"),
@@ -34,6 +35,7 @@ type RegisterFormValues = z.infer<typeof registerSchema>;
 export default function RegisterScreen() {
   const router = useRouter();
   const [serverError, setServerError] = useState<string | null>(null);
+  const [showPasscode, setShowPasscode] = useState(false);
 
   const {
     control,
@@ -43,6 +45,7 @@ export default function RegisterScreen() {
     resolver: zodResolver(registerSchema),
     defaultValues: {
       fullName: "",
+      companyName: "",
       userName: "",
       email: "",
       phone: "",
@@ -76,7 +79,7 @@ export default function RegisterScreen() {
             <Building2 size={20} color="rgb(var(--primary))" />
           </Box>
           <Heading className="text-xl font-bold text-foreground text-center">
-            Create Your Workspace
+            Create Your Organization
           </Heading>
           <Text className="text-xs text-muted-foreground text-center px-4">
             Set up your account — you can invite your team afterwards
@@ -109,6 +112,34 @@ export default function RegisterScreen() {
               <FormControlError>
                 <FormControlErrorText>
                   {errors.fullName?.message}
+                </FormControlErrorText>
+              </FormControlError>
+            </FormControl>
+
+            <FormControl isInvalid={!!errors.companyName}>
+              <FormControlLabel className="mb-1">
+                <FormControlLabelText className="text-xs font-medium text-muted-foreground">
+                  Company Name
+                </FormControlLabelText>
+              </FormControlLabel>
+              <Controller
+                control={control}
+                name="companyName"
+                render={({ field: { onChange, value } }) => (
+                  <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                    <InputField
+                      placeholder="e.g. Punia Constructions Pvt Ltd"
+                      placeholderTextColor="rgb(var(--muted-foreground))"
+                      value={value}
+                      onChangeText={onChange}
+                      className="p-2.5 px-3! text-sm font-regular text-foreground"
+                    />
+                  </Input>
+                )}
+              />
+              <FormControlError>
+                <FormControlErrorText>
+                  {errors.companyName?.message}
                 </FormControlErrorText>
               </FormControlError>
             </FormControl>
@@ -211,15 +242,25 @@ export default function RegisterScreen() {
                 control={control}
                 name="passcode"
                 render={({ field: { onChange, value } }) => (
-                  <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
+                  <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary flex-row items-center pr-3">
                     <InputField
-                      secureTextEntry
+                      secureTextEntry={!showPasscode}
                       placeholder="••••••••"
                       placeholderTextColor="rgb(var(--muted-foreground))"
                       value={value}
                       onChangeText={onChange}
-                      className="p-2.5 px-3! text-sm font-regular text-foreground"
+                      className="p-2.5 px-3! text-sm font-regular text-foreground flex-1"
                     />
+                    <Pressable onPress={() => setShowPasscode(!showPasscode)}>
+                      {showPasscode ? (
+                        <EyeOff
+                          size={18}
+                          color="rgb(var(--muted-foreground))"
+                        />
+                      ) : (
+                        <Eye size={18} color="rgb(var(--muted-foreground))" />
+                      )}
+                    </Pressable>
                   </Input>
                 )}
               />
@@ -245,7 +286,7 @@ export default function RegisterScreen() {
               <ButtonText>
                 {mutation.isPending
                   ? "Creating account..."
-                  : "Create Workspace"}
+                  : "Create Organization"}
               </ButtonText>
             </Button>
           </VStack>

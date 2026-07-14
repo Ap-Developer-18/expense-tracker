@@ -30,7 +30,7 @@ const systemCards: Card[] = [
   },
   {
     name: "Office Managers",
-    path: "/office-admins",
+    path: "/office-admin",
     icon: UserCheck,
     desc: "Check the details",
   },
@@ -55,7 +55,7 @@ export default function SuperAdminDashboard() {
     <ScrollView showsVerticalScrollIndicator={false} className="flex-1 pb-6">
       <VStack space="xs" className="mb-6">
         <Heading className="text-2xl text-center font-semibold">
-          Welcome {user?.fullName || "Not Found"}
+          Welcome {user?.fullName || "Not"}
         </Heading>
 
         <Text className="text-sm text-center text-muted-foreground">

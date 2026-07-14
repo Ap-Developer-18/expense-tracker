@@ -1,13 +1,12 @@
 // components/shared/personnel-list-screen.tsx
 import { Box } from "@/components/ui/box";
-import { Button, ButtonText } from "@/components/ui/button";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
 import { useRouter } from "expo-router";
-import { AlertCircle, ArrowLeft, LucideIcon, Plus } from "lucide-react-native";
-import { ScrollView, TouchableOpacity } from "react-native";
+import { ArrowLeft, LucideIcon, Plus } from "lucide-react-native";
+import { Image, ScrollView, TouchableOpacity } from "react-native";
 
 export interface PersonnelRecord {
   id: string;
@@ -54,37 +53,43 @@ export function PersonnelListScreen({
           </VStack>
         </HStack>
 
-        <TouchableOpacity
-          onPress={() => router.push(`${basePath}/create` as any)}
-          className="size-10 bg-primary rounded-xl items-center justify-center shadow-sm active:opacity-90"
-        >
-          <Plus size={20} className="text-secondary" />
-        </TouchableOpacity>
+        {hasData && (
+          <TouchableOpacity
+            onPress={() => router.push(`${basePath}/create` as any)}
+            className="size-10 bg-primary rounded-xl items-center justify-center shadow-sm active:opacity-90"
+          >
+            <Plus size={20} className="text-secondary" />
+          </TouchableOpacity>
+        )}
       </HStack>
 
       {!hasData ? (
-        <Box className="flex-1 justify-center items-center px-4 py-16">
-          <VStack space="lg" className="items-center gap-y-5 w-full">
-            <Box className="w-16 h-16 bg-destructive/10 rounded-2xl items-center justify-center border border-destructive/20">
-              <AlertCircle size={28} color="rgb(var(--destructive))" />
-            </Box>
+        <Box className="flex-1 justify-center items-center px-8">
+          <VStack space="xs" className="items-center gap-y-4">
+            <Image
+              source={require("@/assets/no-data.svg")}
+              className="w-80!"
+              resizeMode="contain"
+            />
             <VStack space="xs" className="items-center gap-y-1">
-              <Heading
-                size="md"
-                className="text-foreground font-bold text-center"
-              >
-                No Personnel Found
-              </Heading>
-              <Text className="text-sm text-muted-foreground text-center font-regular max-w-xs leading-5">
+              <Text className="text-base font-semibold text-foreground">
+                No {title} Found
+              </Text>
+              <Text className="text-sm text-muted-foreground text-center max-w-xs leading-5">
                 There are currently no active {title.toLowerCase()} mapped to
                 the infrastructure core.
               </Text>
             </VStack>
 
-            <Button onPress={() => router.push(`${basePath}/create` as any)}>
-              <Plus size={16} color="black" />
-              <ButtonText>Create {title}</ButtonText>
-            </Button>
+            <TouchableOpacity
+              onPress={() => router.push(`${basePath}/create` as any)}
+              className="flex-row items-center gap-x-2 bg-primary px-5 py-3 rounded-xl shadow-sm active:opacity-90 mt-2"
+            >
+              <Plus size={18} className="text-secondary" />
+              <Text className="text-sm font-semibold text-secondary">
+                Create {title}
+              </Text>
+            </TouchableOpacity>
           </VStack>
         </Box>
       ) : (

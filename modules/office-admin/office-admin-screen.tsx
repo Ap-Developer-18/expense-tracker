@@ -1,15 +1,15 @@
 import { PersonnelListScreen } from "@/components/shared/personnel-list-screen";
 import { getOfficeAdmins } from "@/server/office-admin";
 import { useQuery } from "@tanstack/react-query";
-import { UserCheck } from "lucide-react-native";
+import { Layers } from "lucide-react-native";
 
-export default function OfficeAdminsScreen() {
+export default function OfficeAdminScreen() {
   const {
-    data: officeAdmins = [],
+    data: officeAdmin = [],
     isLoading,
     isError,
   } = useQuery({
-    queryKey: ["office-admins"],
+    queryKey: ["office-admin"],
     queryFn: getOfficeAdmins,
   });
 
@@ -17,19 +17,19 @@ export default function OfficeAdminsScreen() {
 
   if (isError) return null;
 
-  const formattedData = officeAdmins.map((admin) => ({
-    id: admin.id,
-    name: admin.fullName,
-    username: admin.userName,
-    date: admin.createdAt,
+  const formattedData = officeAdmin.map((manager) => ({
+    id: manager.id,
+    name: manager.fullName,
+    username: manager.userName,
+    date: manager.createdAt,
   }));
 
   return (
     <PersonnelListScreen
-      title="Office Admins"
+      title="Office Admin"
       description="Verify system architecture layer"
-      icon={UserCheck}
-      basePath="/office-admins"
+      icon={Layers}
+      basePath="/office-admin"
       data={formattedData}
     />
   );

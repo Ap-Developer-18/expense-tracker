@@ -1,5 +1,5 @@
 import { PersonnelListScreen } from "@/components/shared/personnel-list-screen";
-import { getFieldManagers } from "@/types/field-manager";
+import { getFieldManagers } from "@/server/field-manager";
 import { useQuery } from "@tanstack/react-query";
 import { Layers } from "lucide-react-native";
 

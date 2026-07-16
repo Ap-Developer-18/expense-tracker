@@ -1,10 +1,10 @@
-// modules/office-admin/index.tsx
 import { useAuth } from "@/auth";
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import { getFieldManagers } from "@/server/field-manager";
 import { getProjects } from "@/server/projects";
 import { Project } from "@/types/project";
@@ -19,9 +19,10 @@ export default function OfficeAdminDashboard() {
   const router = useRouter();
   const { user } = useAuth();
 
-  // Tab lives in the URL (?tab=field-managers) instead of local state.
-  // This survives push/back navigation — going into a field manager's
-  // projects and coming back restores the tab you were on.
+  const primaryColor = useThemeColor("primary");
+  const primaryForeground = useThemeColor("primaryForeground");
+  const mutedForeground = useThemeColor("mutedForeground");
+
   const { tab: tabParam } = useLocalSearchParams<{ tab?: string }>();
   const tab: Tab =
     tabParam === "field-managers" ? "field-managers" : "projects";
@@ -67,13 +68,13 @@ export default function OfficeAdminDashboard() {
         >
           <FolderKanban
             size={14}
-            color={
-              tab === "projects" ? "white" : "rgb(var(--muted-foreground))"
-            }
+            color={tab === "projects" ? primaryForeground : mutedForeground}
           />
           <Text
             className={`text-sm font-semibold ${
-              tab === "projects" ? "text-white" : "text-muted-foreground"
+              tab === "projects"
+                ? "text-primary-foreground"
+                : "text-muted-foreground"
             }`}
           >
             Projects
@@ -90,14 +91,14 @@ export default function OfficeAdminDashboard() {
           <Users
             size={14}
             color={
-              tab === "field-managers"
-                ? "white"
-                : "rgb(var(--muted-foreground))"
+              tab === "field-managers" ? primaryForeground : mutedForeground
             }
           />
           <Text
             className={`text-sm font-semibold ${
-              tab === "field-managers" ? "text-white" : "text-muted-foreground"
+              tab === "field-managers"
+                ? "text-primary-foreground"
+                : "text-muted-foreground"
             }`}
           >
             Field Managers
@@ -114,7 +115,7 @@ export default function OfficeAdminDashboard() {
       {tab === "projects" ? (
         projectsLoading ? (
           <Box className="flex-1 items-center justify-center">
-            <ActivityIndicator color="rgb(var(--primary))" />
+            <ActivityIndicator color={primaryColor} />
           </Box>
         ) : projectsError ? (
           <Box className="flex-1 items-center justify-center px-6">
@@ -150,13 +151,13 @@ export default function OfficeAdminDashboard() {
                       </Text>
                       <Box
                         className={`px-1.5 py-0.5 rounded-md ${
-                          proj.isActive ? "bg-primary/10" : "bg-muted"
+                          proj.isActive ? "bg-muted" : "bg-muted"
                         }`}
                       >
                         <Text
                           className={`text-[10px] font-bold uppercase ${
                             proj.isActive
-                              ? "text-primary"
+                              ? "text-foreground"
                               : "text-muted-foreground"
                           }`}
                         >
@@ -168,10 +169,7 @@ export default function OfficeAdminDashboard() {
                       {proj.location} · Tap to assign team
                     </Text>
                   </VStack>
-                  <ChevronRight
-                    size={18}
-                    color="rgb(var(--muted-foreground))"
-                  />
+                  <ChevronRight size={18} color={mutedForeground} />
                 </TouchableOpacity>
               ))}
             </VStack>
@@ -179,7 +177,7 @@ export default function OfficeAdminDashboard() {
         )
       ) : fmLoading ? (
         <Box className="flex-1 items-center justify-center">
-          <ActivityIndicator color="rgb(var(--primary))" />
+          <ActivityIndicator color={primaryColor} />
         </Box>
       ) : fmError ? (
         <Box className="flex-1 items-center justify-center px-6">
@@ -212,7 +210,7 @@ export default function OfficeAdminDashboard() {
                     @{fm.userName} · Tap to view projects & expenses
                   </Text>
                 </VStack>
-                <ChevronRight size={18} color="rgb(var(--muted-foreground))" />
+                <ChevronRight size={18} color={mutedForeground} />
               </TouchableOpacity>
             ))}
           </VStack>

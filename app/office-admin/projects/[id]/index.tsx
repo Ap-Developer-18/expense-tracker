@@ -1,9 +1,9 @@
-// app/office-admin/projects/[id].tsx
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import { getAccountManagers } from "@/server/account-manager";
 import {
   assignAccountManager,
@@ -14,7 +14,6 @@ import {
   unassignAccountManager,
   unassignFieldManager,
 } from "@/server/assignment";
-
 import { getFieldManagers } from "@/server/field-manager";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
@@ -42,6 +41,12 @@ export default function OfficeAdminProjectDetail() {
   const queryClient = useQueryClient();
   const [tab, setTab] = useState<Tab>("field");
   const [pickerOpen, setPickerOpen] = useState(false);
+
+  const primaryColor = useThemeColor("primary");
+  const foregroundColor = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("mutedForeground");
+  const destructiveColor = useThemeColor("destructive");
+  const primaryForeground = useThemeColor("primaryForeground");
 
   const { data: assignments, isLoading } = useQuery({
     queryKey: ["assignments", id],
@@ -143,7 +148,7 @@ export default function OfficeAdminProjectDetail() {
             }}
             className="p-2 bg-secondary rounded-xl border border-border"
           >
-            <ArrowLeft size={16} color="rgb(var(--foreground))" />
+            <ArrowLeft size={16} color={foregroundColor} />
           </TouchableOpacity>
           <Heading className="text-lg font-bold text-foreground">
             Assign Team
@@ -162,7 +167,7 @@ export default function OfficeAdminProjectDetail() {
             elevation: 3,
           }}
         >
-          <Plus size={20} color="white" />
+          <Plus size={20} color={primaryForeground} />
         </TouchableOpacity>
       </HStack>
 
@@ -175,7 +180,9 @@ export default function OfficeAdminProjectDetail() {
         >
           <Text
             className={`text-sm font-semibold ${
-              tab === "field" ? "text-white" : "text-muted-foreground"
+              tab === "field"
+                ? "text-primary-foreground"
+                : "text-muted-foreground"
             }`}
           >
             Field Managers
@@ -189,7 +196,9 @@ export default function OfficeAdminProjectDetail() {
         >
           <Text
             className={`text-sm font-semibold ${
-              tab === "account" ? "text-white" : "text-muted-foreground"
+              tab === "account"
+                ? "text-primary-foreground"
+                : "text-muted-foreground"
             }`}
           >
             Account Managers
@@ -199,7 +208,7 @@ export default function OfficeAdminProjectDetail() {
 
       {isLoading ? (
         <Box className="flex-1 items-center justify-center">
-          <ActivityIndicator color="rgb(var(--primary))" />
+          <ActivityIndicator color={primaryColor} />
         </Box>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
@@ -207,7 +216,7 @@ export default function OfficeAdminProjectDetail() {
             {currentList.length === 0 ? (
               <VStack className="items-center bg-card border border-dashed border-border rounded-2xl py-10 px-6 mt-2">
                 <Box className="size-12 rounded-full bg-muted items-center justify-center mb-3">
-                  <UserRoundX size={22} color="rgb(var(--muted-foreground))" />
+                  <UserRoundX size={22} color={mutedForeground} />
                 </Box>
                 <Text className="text-sm font-semibold text-foreground text-center">
                   No {tab === "field" ? "field managers" : "account managers"}{" "}
@@ -233,13 +242,13 @@ export default function OfficeAdminProjectDetail() {
                         </Text>
                         <Box
                           className={`px-1.5 py-0.5 rounded-md ${
-                            a.isActive ? "bg-primary/10" : "bg-muted"
+                            a.isActive ? "bg-muted" : "bg-muted"
                           }`}
                         >
                           <Text
                             className={`text-[10px] font-bold uppercase ${
                               a.isActive
-                                ? "text-primary"
+                                ? "text-foreground"
                                 : "text-muted-foreground"
                             }`}
                           >
@@ -263,19 +272,16 @@ export default function OfficeAdminProjectDetail() {
                         className="p-1"
                       >
                         {a.isActive ? (
-                          <ToggleRight size={26} color="rgb(var(--primary))" />
+                          <ToggleRight size={26} color={primaryColor} />
                         ) : (
-                          <ToggleLeft
-                            size={26}
-                            color="rgb(var(--muted-foreground))"
-                          />
+                          <ToggleLeft size={26} color={mutedForeground} />
                         )}
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => unassignFM.mutate(a.fieldManagerId)}
                         className="p-2 bg-destructive/10 rounded-lg"
                       >
-                        <X size={16} color="rgb(var(--destructive))" />
+                        <X size={16} color={destructiveColor} />
                       </TouchableOpacity>
                     </HStack>
                   </HStack>
@@ -297,13 +303,13 @@ export default function OfficeAdminProjectDetail() {
                         </Text>
                         <Box
                           className={`px-1.5 py-0.5 rounded-md ${
-                            a.isActive ? "bg-primary/10" : "bg-muted"
+                            a.isActive ? "bg-muted" : "bg-muted"
                           }`}
                         >
                           <Text
                             className={`text-[10px] font-bold uppercase ${
                               a.isActive
-                                ? "text-primary"
+                                ? "text-foreground"
                                 : "text-muted-foreground"
                             }`}
                           >
@@ -327,19 +333,16 @@ export default function OfficeAdminProjectDetail() {
                         className="p-1"
                       >
                         {a.isActive ? (
-                          <ToggleRight size={26} color="rgb(var(--primary))" />
+                          <ToggleRight size={26} color={primaryColor} />
                         ) : (
-                          <ToggleLeft
-                            size={26}
-                            color="rgb(var(--muted-foreground))"
-                          />
+                          <ToggleLeft size={26} color={mutedForeground} />
                         )}
                       </TouchableOpacity>
                       <TouchableOpacity
                         onPress={() => unassignAM.mutate(a.accountManagerId)}
                         className="p-2 bg-destructive/10 rounded-lg"
                       >
-                        <X size={16} color="rgb(var(--destructive))" />
+                        <X size={16} color={destructiveColor} />
                       </TouchableOpacity>
                     </HStack>
                   </HStack>
@@ -366,7 +369,7 @@ export default function OfficeAdminProjectDetail() {
                 onPress={() => setPickerOpen(false)}
                 className="p-1.5 bg-secondary rounded-lg"
               >
-                <X size={18} color="rgb(var(--foreground))" />
+                <X size={18} color={foregroundColor} />
               </TouchableOpacity>
             </HStack>
 
@@ -375,10 +378,7 @@ export default function OfficeAdminProjectDetail() {
                 {currentAvailableList.length === 0 ? (
                   <VStack className="items-center py-8 px-4">
                     <Box className="size-12 rounded-full bg-muted items-center justify-center mb-3">
-                      <UserRoundX
-                        size={22}
-                        color="rgb(var(--muted-foreground))"
-                      />
+                      <UserRoundX size={22} color={mutedForeground} />
                     </Box>
                     <Text className="text-sm font-semibold text-foreground text-center">
                       Nobody left to add
@@ -409,7 +409,7 @@ export default function OfficeAdminProjectDetail() {
                         </Text>
                       </VStack>
                       <Box className="size-8 rounded-lg bg-primary/10 items-center justify-center">
-                        <Plus size={16} color="rgb(var(--primary))" />
+                        <Plus size={16} color={primaryColor} />
                       </Box>
                     </TouchableOpacity>
                   ))

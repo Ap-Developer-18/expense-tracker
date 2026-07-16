@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Heading } from "@/components/ui/heading";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import { Href, useRouter } from "expo-router";
 import {
   Briefcase,
@@ -14,14 +15,14 @@ import {
 } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 
-type Card = {
+type DashboardCard = {
   name: string;
   path: Href;
   icon: LucideIcon;
   desc: string;
 };
 
-const systemCards: Card[] = [
+const systemCards: DashboardCard[] = [
   {
     name: "Projects",
     path: "/projects",
@@ -51,13 +52,14 @@ const systemCards: Card[] = [
 export default function SuperAdminDashboard() {
   const router = useRouter();
   const { user } = useAuth();
+  const primaryColor = useThemeColor("primary");
+
   return (
     <ScrollView showsVerticalScrollIndicator={false} className="flex-1 pb-6">
       <VStack space="xs" className="mb-6">
         <Heading className="text-2xl text-center font-semibold">
           Welcome {user?.fullName || "Not"}
         </Heading>
-
         <Text className="text-sm text-center text-muted-foreground">
           Global Organization Architecture Hub
         </Text>
@@ -74,17 +76,16 @@ export default function SuperAdminDashboard() {
             >
               {({ pressed }) => (
                 <Card
-                  className={`rounded-4xl h-full border-border shadow-none gap-1 px-5 py-6 items-center ${
-                    pressed ? "opacity-80 scale-95" : ""
+                  className={`rounded-4xl border-border shadow-none gap-1 px-5 py-6 items-center ${
+                    pressed ? "opacity-80" : ""
                   }`}
                 >
                   <Box className="size-12 rounded-2xl bg-primary/10 items-center justify-center mb-3">
-                    <Icon size={20} color="rgb(var(--primary))" />
+                    <Icon size={20} color={primaryColor} />
                   </Box>
                   <Heading size="sm" className="text-center mb-1">
                     {card.name}
                   </Heading>
-
                   <Text className="text-center text-xs text-muted-foreground leading-5">
                     {card.desc}
                   </Text>

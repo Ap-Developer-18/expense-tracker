@@ -8,15 +8,16 @@ import {
   FormControlLabel,
   FormControlLabelText,
 } from "@/components/ui/form-control";
-import { Heading } from "@/components/ui/heading";
 import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { Eye, EyeOff, Lock, User } from "lucide-react-native";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
+import { Pressable } from "react-native";
 import { z } from "zod";
 
 const loginSchema = z.object({
@@ -56,15 +57,16 @@ export default function LoginScreen() {
       setIsSubmitting(false);
     }
   };
+  const forground = useThemeColor("foreground");
 
   return (
     <Box className="flex-1 bg-background justify-center px-4">
       <VStack space="xl" className="gap-y-2">
         <VStack space="xs" className="items-center mb-2">
-          <Heading className="text-3xl font-bold text-foreground tracking-tight">
+          <Text className="text-3xl text-nowrap font-semibold text-foreground tracking-tight">
             Welcome Back
-          </Heading>
-          <Text className="text-sm text-muted-foreground">
+          </Text>
+          <Text className="text-sm font-regular text-muted-foreground">
             Sign in to continue to your account
           </Text>
         </VStack>
@@ -83,7 +85,7 @@ export default function LoginScreen() {
                 render={({ field: { onChange, value } }) => (
                   <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
                     <InputSlot>
-                      <InputIcon as={User} className="text-muted-foreground" />
+                      <InputIcon as={User} color={forground} />
                     </InputSlot>
                     <InputField
                       placeholder="superadmin"
@@ -117,7 +119,7 @@ export default function LoginScreen() {
                 render={({ field: { onChange, value } }) => (
                   <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
                     <InputSlot>
-                      <InputIcon as={Lock} className="text-muted-foreground" />
+                      <InputIcon as={Lock} color={forground} />
                     </InputSlot>
                     <InputField
                       secureTextEntry={!showPasscode}
@@ -136,7 +138,7 @@ export default function LoginScreen() {
                     >
                       <InputIcon
                         as={showPasscode ? EyeOff : Eye}
-                        className="text-muted-foreground"
+                        className={forground}
                       />
                     </InputSlot>
                   </Input>
@@ -168,6 +170,15 @@ export default function LoginScreen() {
             </Button>
           </VStack>
         </Box>
+
+        <Pressable onPress={() => router.push("/register")}>
+          <Text className="text-xs text-muted-foreground text-center mt-1">
+            Don&apos;t have an account?{" "}
+            <Text className="text-primary text-xs underline font-semibold">
+              Create your organization
+            </Text>
+          </Text>
+        </Pressable>
       </VStack>
     </Box>
   );

@@ -7,7 +7,7 @@ import {
   withStyleContext,
   type VariantProps,
 } from "@gluestack-ui/utils/nativewind-utils";
-import { styled } from "nativewind";
+import { styled } from '@/lib/styled';
 import React from "react";
 import { ActivityIndicator, Pressable, Text, View } from "react-native";
 const SCOPE = "BUTTON";

@@ -17,8 +17,9 @@ import {
 } from "@/components/ui/form-control";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
-import { Input, InputField, InputIcon, InputSlot } from "@/components/ui/input";
+import { Input, InputField, InputSlot } from "@/components/ui/input";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 
 const personnelSchema = z.object({
   fullName: z.string().min(1, "Full name is required"),
@@ -49,6 +50,9 @@ export function PersonnelCreateForm({
     defaultValues: { fullName: "", userName: "", passcode: "" },
   });
 
+  const foreground = useThemeColor("foreground");
+  const mutedForeground = useThemeColor("mutedForeground");
+
   const onSubmit = async (data: PersonnelFormValues) => {
     await onCreate(data);
     router.back();
@@ -64,7 +68,7 @@ export function PersonnelCreateForm({
           onPress={() => router.push("/office-admin")}
           className="p-2 bg-secondary rounded-xl border border-border"
         >
-          <X size={16} color="rgb(var(--foreground))" />
+          <X size={16} color={foreground} />
         </TouchableOpacity>
       </HStack>
 
@@ -80,16 +84,14 @@ export function PersonnelCreateForm({
               control={control}
               name="fullName"
               render={({ field: { onChange, value } }) => (
-                <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
-                  <InputSlot>
-                    <InputIcon as={User} className="text-muted-foreground" />
-                  </InputSlot>
+                <Input className="bg-secondary text-foreground rounded-xl border border-border focus:border-primary items-center pl-3.5">
+                  <User size={16} color={mutedForeground} />
                   <InputField
                     placeholder="Enter name credentials..."
-                    placeholderTextColor="rgb(var(--muted-foreground))"
+                    placeholderTextColor={mutedForeground}
                     value={value}
                     onChangeText={onChange}
-                    className="pl-0! p-3.5 text-sm font-regular text-foreground"
+                    className="p-3.5 text-sm font-regular text-foreground flex-1"
                   />
                 </Input>
               )}
@@ -111,16 +113,14 @@ export function PersonnelCreateForm({
               control={control}
               name="userName"
               render={({ field: { onChange, value } }) => (
-                <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
-                  <InputSlot>
-                    <InputIcon as={AtSign} className="text-muted-foreground" />
-                  </InputSlot>
+                <Input className="bg-secondary text-foreground rounded-xl border border-border focus:border-primary items-center pl-3.5">
+                  <AtSign size={16} color={mutedForeground} />
                   <InputField
                     placeholder="Define account string handler..."
-                    placeholderTextColor="rgb(var(--muted-foreground))"
+                    placeholderTextColor={mutedForeground}
                     value={value}
                     onChangeText={onChange}
-                    className="pl-0! p-3.5 text-sm font-regular text-foreground"
+                    className="p-3.5 text-sm font-regular text-foreground flex-1"
                   />
                 </Input>
               )}
@@ -142,26 +142,25 @@ export function PersonnelCreateForm({
               control={control}
               name="passcode"
               render={({ field: { onChange, value } }) => (
-                <Input className="h-auto bg-secondary text-foreground rounded-xl border border-border focus:border-primary">
-                  <InputSlot>
-                    <InputIcon as={Lock} className="text-muted-foreground" />
-                  </InputSlot>
+                <Input className="bg-secondary text-foreground rounded-xl border border-border focus:border-primary items-center pl-3.5">
+                  <Lock size={16} color={mutedForeground} />
                   <InputField
                     secureTextEntry={!showPasscode}
                     placeholder="••••••••"
-                    placeholderTextColor="rgb(var(--muted-foreground))"
+                    placeholderTextColor={mutedForeground}
                     value={value}
                     onChangeText={onChange}
-                    className="pl-0! p-3.5 text-sm font-regular text-foreground"
+                    className="p-3.5 text-sm font-regular text-foreground flex-1"
                   />
                   <InputSlot
                     className="pr-3.5"
                     onPress={() => setShowPasscode((prev) => !prev)}
                   >
-                    <InputIcon
-                      as={showPasscode ? EyeOff : Eye}
-                      className="text-muted-foreground"
-                    />
+                    {showPasscode ? (
+                      <EyeOff size={16} color={mutedForeground} />
+                    ) : (
+                      <Eye size={16} color={mutedForeground} />
+                    )}
                   </InputSlot>
                 </Input>
               )}
@@ -175,14 +174,14 @@ export function PersonnelCreateForm({
           <Button
             variant="default"
             size="lg"
-            className="text-primary-foreground"
+            className="rounded-xl mt-2"
             onPress={() => {
               console.log("BUTTON CLICKED");
               handleSubmit(onSubmit)();
             }}
             disabled={isSubmitting}
           >
-            <ButtonText>
+            <ButtonText className="text-primary-foreground font-semibold">
               {isSubmitting ? "Saving..." : "Save Asset Data"}
             </ButtonText>
           </Button>

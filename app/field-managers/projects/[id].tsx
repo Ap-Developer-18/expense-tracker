@@ -1,9 +1,11 @@
+// modules/field-manager/project-detail.tsx
 import { useAuth } from "@/auth";
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import {
   getActiveFieldManagersForProject,
   getMyProjectsAsFieldManager,
@@ -65,10 +67,18 @@ const expenseFormSchema = z
       { error: "Select what this was paid for" },
     ),
     description: z.string().optional(),
-    transferToFieldManagerId: z.string().optional(),
+    transferToFieldManagerId: z.string().optional().nullable(),
   })
   .refine(
-    (data) => data.paidFor !== "TRANSFER" || !!data.transferToFieldManagerId,
+    (data) => {
+      if (data.paidFor === "TRANSFER") {
+        return (
+          typeof data.transferToFieldManagerId === "string" &&
+          data.transferToFieldManagerId.length > 0
+        );
+      }
+      return true;
+    },
     {
       message: "Select a field manager to transfer to",
       path: ["transferToFieldManagerId"],
@@ -79,17 +89,35 @@ const getPaidForLabel = (value: string) => {
   return PAID_FOR_OPTIONS.find((item) => item.value === value)?.label ?? value;
 };
 
-function statusColor(status: string) {
-  if (status === "APPROVED") return "text-green-600 bg-green-100";
-  if (status === "REJECTED") return "text-red-600 bg-red-100";
-  if (status === "PARTIALLY_APPROVED") return "text-amber-600 bg-amber-100";
-  return "text-muted-foreground bg-muted";
-}
-
-function transferStatusColor(status: string) {
-  if (status === "ACCEPTED") return "text-green-600 bg-green-100";
-  if (status === "REJECTED") return "text-red-600 bg-red-100";
-  return "text-amber-600 bg-amber-100";
+// 💡 NEW DESIGN: Premium alert layout with border details
+function getStatusStyles(status: string) {
+  switch (status) {
+    case "APPROVED":
+    case "ACCEPTED":
+      return {
+        textClass: "text-emerald-600 dark:text-emerald-400",
+        bgClass:
+          "bg-emerald-50 dark:bg-emerald-950/45 border border-emerald-200/50 dark:border-emerald-500/20",
+      };
+    case "REJECTED":
+      return {
+        textClass: "text-red-600 dark:text-red-400",
+        bgClass:
+          "bg-red-50 dark:bg-red-950/45 border border-red-200/50 dark:border-red-500/20",
+      };
+    case "PARTIALLY_APPROVED":
+    case "PENDING":
+      return {
+        textClass: "text-amber-600 dark:text-amber-400",
+        bgClass:
+          "bg-amber-50 dark:bg-amber-950/45 border border-amber-200/50 dark:border-amber-500/20",
+      };
+    default:
+      return {
+        textClass: "text-muted-foreground",
+        bgClass: "bg-muted border border-border/30",
+      };
+  }
 }
 
 function toISODate(d: Date) {
@@ -120,6 +148,9 @@ export default function FieldManagerProjectDetail() {
     "mode" | "paidFor" | "transferTo" | null
   >(null);
 
+  const mutedForeground = useThemeColor("mutedForeground");
+  const foregroundColor = useThemeColor("foreground");
+
   const dateOptions = useMemo(() => getDateOptions(), []);
   const [form, setForm] = useState({
     submittedAmount: "",
@@ -148,8 +179,6 @@ export default function FieldManagerProjectDetail() {
     enabled: !!id,
   });
 
-  // Incoming transfers (accepted ones credit this FM's Reimbursed for
-  // this project — see stats calculation below)
   const { data: incomingTransfers } = useQuery({
     queryKey: ["incoming-transfers"],
     queryFn: () => getIncomingTransfers(),
@@ -165,9 +194,6 @@ export default function FieldManagerProjectDetail() {
   const canSubmitExpenses =
     !!assignment && assignment.isActive && assignment.project?.isActive;
 
-  // Project-specific totals from this FM's own submitted expenses.
-  // Accepted TRANSFER expenses are excluded — the cash/due moved to the
-  // receiving FM, so it shouldn't count in the sender's own stats anymore.
   const stats = (expenses || []).reduce(
     (acc, e: any) => {
       const isTransferAccepted =
@@ -182,11 +208,6 @@ export default function FieldManagerProjectDetail() {
     { submitted: 0, approved: 0, reimbursed: 0 },
   );
 
-  // Accepted incoming transfers scoped to THIS project — the full
-  // transferred amount credits straight into Reimbursed, no due-cap.
-  // If it exceeds this project's Approved amount, the balance goes
-  // negative and flips to "Payable" (red) below — it self-corrects as
-  // new expenses get approved for this FM on this project.
   const acceptedIncoming = (incomingTransfers || []).filter(
     (t: any) =>
       t.transferStatus === "ACCEPTED" &&
@@ -225,7 +246,7 @@ export default function FieldManagerProjectDetail() {
         description: payload.description,
         transferToFieldManagerId:
           payload.paidFor === "TRANSFER"
-            ? payload.transferToFieldManagerId
+            ? (payload.transferToFieldManagerId ?? undefined)
             : undefined,
       }),
     onSuccess: () => {
@@ -272,44 +293,53 @@ export default function FieldManagerProjectDetail() {
 
   return (
     <Box className="flex-1 bg-background">
-      <HStack className="items-center gap-x-3 mb-5 border-b border-border pb-4">
+      <HStack className="items-center gap-x-3 mb-5 border-b border-border pb-4 pt-2">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="p-2 bg-secondary rounded-xl border border-border"
+          className="p-2 bg-card rounded-xl border border-border shadow-sm"
         >
-          <ArrowLeft size={16} color="rgb(var(--foreground))" />
+          <ArrowLeft size={16} color={foregroundColor} />
         </TouchableOpacity>
-        <Heading className="text-lg font-bold text-foreground">
+        <Heading className="text-lg font-bold text-foreground font-poppins">
           Project Expenses
         </Heading>
       </HStack>
 
-      {/* Summary card — mirrors the AM-side card, but perspective flipped:
-          AM's "Payable" = this FM's "Receivable", and vice versa when
-          the balance goes negative (advance/excess transfer scenario). */}
-      <Box className="bg-card border border-border rounded-2xl p-5 mb-4">
-        <HStack className="justify-between mb-3">
+      <Box className="bg-card border border-border/70 rounded-2xl p-5 mb-4 shadow-sm">
+        <HStack className="justify-between mb-4 border-b border-border/40 pb-3">
           <VStack>
-            <Text className="text-xs text-muted-foreground">Submitted</Text>
-            <Text className="text-base font-bold">₹{stats.submitted}</Text>
+            <Text className="text-xs font-semibold text-muted-foreground">
+              Submitted
+            </Text>
+            <Text className="text-lg font-bold text-foreground mt-0.5">
+              ₹{stats.submitted}
+            </Text>
           </VStack>
-          <VStack>
-            <Text className="text-xs text-muted-foreground">Approved</Text>
-            <Text className="text-base font-bold">₹{stats.approved}</Text>
+          <VStack className="items-end">
+            <Text className="text-xs font-semibold text-muted-foreground">
+              Approved
+            </Text>
+            <Text className="text-lg font-bold text-foreground mt-0.5">
+              ₹{stats.approved}
+            </Text>
           </VStack>
         </HStack>
         <HStack className="justify-between">
           <VStack>
-            <Text className="text-xs text-muted-foreground">Reimbursed</Text>
-            <Text className="text-base font-bold">₹{totalReimbursed}</Text>
+            <Text className="text-xs font-semibold text-muted-foreground">
+              Reimbursed
+            </Text>
+            <Text className="text-lg font-bold text-foreground mt-0.5">
+              ₹{totalReimbursed}
+            </Text>
           </VStack>
-          <VStack>
-            <Text className="text-xs text-muted-foreground">
+          <VStack className="items-end">
+            <Text className="text-xs font-semibold text-muted-foreground">
               {receivable < 0 ? "Payable" : "Receivable"}
             </Text>
             <Text
-              className={`text-base font-bold ${
-                receivable < 0 ? "text-red-600" : "text-green-600"
+              className={`text-lg font-bold mt-0.5 ${
+                receivable < 0 ? "text-red-500" : "text-emerald-500"
               }`}
             >
               ₹{Math.abs(receivable)}
@@ -320,7 +350,7 @@ export default function FieldManagerProjectDetail() {
 
       {assignment && !canSubmitExpenses ? (
         <Box className="bg-muted border border-border rounded-xl p-3 mb-4">
-          <Text className="text-xs text-muted-foreground text-center">
+          <Text className="text-xs text-muted-foreground text-center font-medium">
             You are no longer active on this project. You can view past
             expenses, but new expenses can't be submitted.
           </Text>
@@ -328,103 +358,126 @@ export default function FieldManagerProjectDetail() {
       ) : null}
 
       {isLoading ? (
-        <Box className="flex-1 items-center justify-center">
-          <ActivityIndicator color="rgb(var(--primary))" />
+        <Box className="flex-1 items-center justify-center py-6">
+          <ActivityIndicator className="text-foreground" />
         </Box>
       ) : !expenses || expenses.length === 0 ? (
-        <Box className="flex-1 items-center justify-center">
-          <Text className="text-sm text-muted-foreground">
+        <Box className="flex-1 items-center justify-center py-12">
+          <Text className="text-sm text-muted-foreground font-medium">
             No expenses submitted yet
           </Text>
         </Box>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
-          <VStack space="md" className="gap-y-2.5">
-            {expenses.map((expense: any) => (
-              <Box
-                key={expense.id}
-                className="w-full bg-card border border-border p-4 rounded-2xl"
-              >
-                <HStack className="justify-between items-start mb-1">
-                  <Text className="text-sm font-bold">
-                    ₹{expense.submittedAmount}
-                  </Text>
-                  <Box
-                    className={`px-2 py-1 rounded-md ${statusColor(expense.status)}`}
-                  >
-                    <Text className="text-[10px] font-bold uppercase">
-                      {expense.status.replace("_", " ")}
-                    </Text>
-                  </Box>
-                </HStack>
+          <VStack space="md" className="gap-y-2.5 pb-28">
+            {expenses.map((expense: any) => {
+              // Get dynamic responsive status colors
+              const expenseStatus = getStatusStyles(expense.status);
+              const transferStatus = getStatusStyles(
+                expense.transferStatus || "PENDING",
+              );
 
-                <Text className="text-xs text-muted-foreground mb-1">
-                  {expense.mode?.replace("_", " ")} · Paid to {expense.receiver}{" "}
-                  · {getPaidForLabel(expense.paidFor)}
-                </Text>
-                {expense.paidFor === "TRANSFER" ? (
-                  <Box className="bg-muted rounded-lg p-2 mb-1">
-                    <HStack className="items-center gap-x-1">
-                      <Send size={12} color="rgb(var(--muted-foreground))" />
-                      <Text className="text-xs text-muted-foreground">
-                        To {expense.transferToFieldManager?.fullName}
-                      </Text>
-                    </HStack>
+              return (
+                <Box
+                  key={expense.id}
+                  className="w-full bg-card border border-border/70 p-4 rounded-2xl shadow-sm"
+                >
+                  <HStack className="justify-between items-start mb-1.5">
+                    <Text className="text-base font-bold text-foreground font-poppins">
+                      ₹{expense.submittedAmount}
+                    </Text>
+                    {/* 💡 FIXED: Now uses beautiful responsive dynamic style configuration */}
                     <Box
-                      className={`self-start px-1.5 py-0.5 rounded-md mt-1 ${transferStatusColor(
-                        expense.transferStatus,
-                      )}`}
+                      className={`px-2 py-0.5 rounded-md ${expenseStatus.bgClass}`}
                     >
-                      <Text className="text-[10px] font-bold uppercase">
-                        {expense.transferStatus === "PENDING"
-                          ? "Waiting for acceptance"
-                          : expense.transferStatus}
+                      <Text
+                        className={`text-[9px] font-bold uppercase tracking-wider ${expenseStatus.textClass}`}
+                      >
+                        {expense.status.replace("_", " ")}
                       </Text>
                     </Box>
-                  </Box>
-                ) : null}
+                  </HStack>
 
-                {expense.description ? (
-                  <Text className="text-xs text-muted-foreground mb-1">
-                    {expense.description}
+                  <Text className="text-xs text-muted-foreground font-medium mb-1">
+                    {expense.mode?.replace("_", " ")} · Paid to{" "}
+                    {expense.receiver} · {getPaidForLabel(expense.paidFor)}
                   </Text>
-                ) : null}
 
-                <Text className="text-[11px] text-muted-foreground">
-                  {new Date(expense.expenseDate).toLocaleDateString()}
-                </Text>
+                  {expense.paidFor === "TRANSFER" ? (
+                    <Box className="bg-background/80 border border-border/40 rounded-xl p-3 my-1.5">
+                      <HStack className="items-center gap-x-1.5">
+                        <Send size={12} color={mutedForeground} />
+                        <Text className="text-xs text-foreground font-semibold">
+                          To {expense.transferToFieldManager?.fullName}
+                        </Text>
+                      </HStack>
+                      {/* 💡 FIXED: Now uses beautiful responsive transfer style pill */}
+                      <Box
+                        className={`self-start px-2 py-0.5 rounded-md mt-1.5 ${transferStatus.bgClass}`}
+                      >
+                        <Text
+                          className={`text-[9px] font-bold uppercase tracking-wider ${transferStatus.textClass}`}
+                        >
+                          {expense.transferStatus === "PENDING"
+                            ? "Waiting for acceptance"
+                            : expense.transferStatus}
+                        </Text>
+                      </Box>
+                    </Box>
+                  ) : null}
 
-                {expense.status !== "PENDING" && (
-                  <Text className="text-xs text-muted-foreground mt-1">
-                    Approved ₹{expense.approvedAmount ?? 0} · Reimbursed ₹
-                    {expense.reimbursedAmount}
-                  </Text>
-                )}
-              </Box>
-            ))}
+                  {expense.description ? (
+                    <Text className="text-xs text-foreground/90 my-1 bg-background/40 p-2 rounded-lg border border-border/30">
+                      {expense.description}
+                    </Text>
+                  ) : null}
+
+                  <HStack className="justify-between items-center mt-2 pt-2 border-t border-border/30">
+                    <Text className="text-[10px] text-muted-foreground font-bold font-poppins">
+                      {new Date(expense.expenseDate).toLocaleDateString()}
+                    </Text>
+                    {expense.status !== "PENDING" && (
+                      <Text className="text-[11px] text-muted-foreground font-semibold">
+                        Appr: ₹{expense.approvedAmount ?? 0} · Reimb: ₹
+                        {expense.reimbursedAmount}
+                      </Text>
+                    )}
+                  </HStack>
+                </Box>
+              );
+            })}
           </VStack>
         </ScrollView>
       )}
 
+      {/* Floating Glassmorphic Quick Action Bar (Center Aligned Menu Layout) */}
       {canSubmitExpenses && (
-        <TouchableOpacity
-          onPress={() => setModalOpen(true)}
-          className="absolute bottom-6 right-6 size-14 bg-primary rounded-2xl items-center justify-center shadow-lg"
-        >
-          <Plus size={24} color="white" />
-        </TouchableOpacity>
+        <Box className="absolute bottom-6 left-0 right-0 items-center justify-center pointer-events-box-none">
+          <TouchableOpacity
+            onPress={() => setModalOpen(true)}
+            activeOpacity={0.85}
+            className="flex-row items-center gap-x-2 bg-card/75 border border-border/60 px-6 py-3.5 rounded-full shadow-lg backdrop-blur-md"
+          >
+            <Plus size={18} color={foregroundColor} />
+            <Text className="text-sm font-bold text-foreground">
+              New Expense
+            </Text>
+          </TouchableOpacity>
+        </Box>
       )}
 
-      {/* New Expense Modal */}
+      {/* New Expense Form Sheet */}
       <Modal visible={modalOpen} animationType="slide" transparent>
-        <Box className="flex-1 justify-end bg-black/40">
-          <Box className="bg-background rounded-t-3xl p-5 max-h-[85%]">
-            <Heading className="text-base font-bold mb-4">
+        <Box className="flex-1 justify-end bg-black/50">
+          <Box className="bg-background rounded-t-3xl p-5 max-h-[85%] border-t border-border/40">
+            <Heading className="text-base font-bold mb-4 text-foreground font-poppins">
               Submit New Expense
             </Heading>
 
             <ScrollView showsVerticalScrollIndicator={false}>
-              <Text className="text-xs text-muted-foreground mb-1">Amount</Text>
+              <Text className="text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
+                Amount
+              </Text>
               <TextInput
                 value={form.submittedAmount}
                 onChangeText={(v) =>
@@ -432,17 +485,20 @@ export default function FieldManagerProjectDetail() {
                 }
                 keyboardType="numeric"
                 placeholder="e.g. 5000"
-                className="border border-border rounded-xl p-3 mb-1 text-foreground"
+                placeholderTextColor={mutedForeground}
+                className="border border-border bg-card rounded-xl p-3 mb-1 text-foreground font-medium"
               />
               {errors.submittedAmount ? (
-                <Text className="text-xs text-destructive mb-2">
+                <Text className="text-xs text-destructive mb-2 font-medium">
                   {errors.submittedAmount}
                 </Text>
               ) : (
                 <Box className="mb-2" />
               )}
 
-              <Text className="text-xs text-muted-foreground mb-1">Date</Text>
+              <Text className="text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
+                Date
+              </Text>
               <HStack className="gap-x-2 mb-1">
                 {dateOptions.map((opt) => (
                   <TouchableOpacity
@@ -452,14 +508,14 @@ export default function FieldManagerProjectDetail() {
                     }
                     className={`flex-1 py-2.5 rounded-xl items-center border ${
                       form.expenseDate === opt.value
-                        ? "bg-primary border-primary"
-                        : "border-border"
+                        ? "bg-foreground border-border"
+                        : "bg-card border-border"
                     }`}
                   >
                     <Text
-                      className={`text-xs font-semibold ${
+                      className={`text-xs font-bold ${
                         form.expenseDate === opt.value
-                          ? "text-white"
+                          ? "text-background"
                           : "text-muted-foreground"
                       }`}
                     >
@@ -470,50 +526,52 @@ export default function FieldManagerProjectDetail() {
               </HStack>
               <Box className="mb-2" />
 
-              <Text className="text-xs text-muted-foreground mb-1">Mode</Text>
+              <Text className="text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
+                Mode
+              </Text>
               <TouchableOpacity
                 onPress={() => setPickerFor("mode")}
-                className="border border-border rounded-xl p-3 mb-1 flex-row justify-between items-center"
+                className="border border-border bg-card rounded-xl p-3 mb-1 flex-row justify-between items-center"
               >
                 <Text
                   className={
                     modeLabel
-                      ? "text-foreground text-sm"
-                      : "text-muted-foreground text-sm"
+                      ? "text-foreground text-sm font-medium"
+                      : "text-muted-foreground text-sm font-medium"
                   }
                 >
                   {modeLabel || "Select payment mode"}
                 </Text>
-                <ChevronDown size={16} color="rgb(var(--muted-foreground))" />
+                <ChevronDown size={16} color={mutedForeground} />
               </TouchableOpacity>
               {errors.mode ? (
-                <Text className="text-xs text-destructive mb-2">
+                <Text className="text-xs text-destructive mb-2 font-medium">
                   {errors.mode}
                 </Text>
               ) : (
                 <Box className="mb-2" />
               )}
 
-              <Text className="text-xs text-muted-foreground mb-1">
+              <Text className="text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
                 Paid For
               </Text>
               <TouchableOpacity
                 onPress={() => setPickerFor("paidFor")}
-                className="border border-border rounded-xl p-3 mb-1 flex-row justify-between items-center"
+                className="border border-border bg-card rounded-xl p-3 mb-1 flex-row justify-between items-center"
               >
                 <Text
                   className={
                     paidForLabel
-                      ? "text-foreground text-sm"
-                      : "text-muted-foreground text-sm"
+                      ? "text-foreground text-sm font-medium"
+                      : "text-muted-foreground text-sm font-medium"
                   }
                 >
                   {paidForLabel || "Select category"}
                 </Text>
-                <ChevronDown size={16} color="rgb(var(--muted-foreground))" />
+                <ChevronDown size={16} color={mutedForeground} />
               </TouchableOpacity>
               {errors.paidFor ? (
-                <Text className="text-xs text-destructive mb-2">
+                <Text className="text-xs text-destructive mb-2 font-medium">
                   {errors.paidFor}
                 </Text>
               ) : (
@@ -522,29 +580,26 @@ export default function FieldManagerProjectDetail() {
 
               {form.paidFor === "TRANSFER" ? (
                 <>
-                  <Text className="text-xs text-muted-foreground mb-1">
+                  <Text className="text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
                     Transfer To
                   </Text>
                   <TouchableOpacity
                     onPress={() => setPickerFor("transferTo")}
-                    className="border border-border rounded-xl p-3 mb-1 flex-row justify-between items-center"
+                    className="border border-border bg-card rounded-xl p-3 mb-1 flex-row justify-between items-center"
                   >
                     <Text
                       className={
                         transferToLabel
-                          ? "text-foreground text-sm"
-                          : "text-muted-foreground text-sm"
+                          ? "text-foreground text-sm font-medium"
+                          : "text-muted-foreground text-sm font-medium"
                       }
                     >
                       {transferToLabel || "Select field manager"}
                     </Text>
-                    <ChevronDown
-                      size={16}
-                      color="rgb(var(--muted-foreground))"
-                    />
+                    <ChevronDown size={16} color={mutedForeground} />
                   </TouchableOpacity>
                   {errors.transferToFieldManagerId ? (
-                    <Text className="text-xs text-destructive mb-2">
+                    <Text className="text-xs text-destructive mb-2 font-medium">
                       {errors.transferToFieldManagerId}
                     </Text>
                   ) : (
@@ -553,38 +608,40 @@ export default function FieldManagerProjectDetail() {
                 </>
               ) : null}
 
-              <Text className="text-xs text-muted-foreground mb-1">
+              <Text className="text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
                 Paid To
               </Text>
               <TextInput
                 value={form.receiver}
                 onChangeText={(v) => setForm((f) => ({ ...f, receiver: v }))}
                 placeholder="Name of receiver"
-                className="border border-border rounded-xl p-3 mb-1 text-foreground"
+                placeholderTextColor={mutedForeground}
+                className="border border-border bg-card rounded-xl p-3 mb-1 text-foreground font-medium"
               />
               {errors.receiver ? (
-                <Text className="text-xs text-destructive mb-2">
+                <Text className="text-xs text-destructive mb-2 font-medium">
                   {errors.receiver}
                 </Text>
               ) : (
                 <Box className="mb-2" />
               )}
 
-              <Text className="text-xs text-muted-foreground mb-1">
+              <Text className="text-xs font-bold text-muted-foreground mb-1.5 uppercase tracking-wider">
                 Details
               </Text>
               <TextInput
                 value={form.description}
                 onChangeText={(v) => setForm((f) => ({ ...f, description: v }))}
                 placeholder="Any additional details (optional)"
+                placeholderTextColor={mutedForeground}
                 multiline
                 numberOfLines={3}
-                className="border border-border rounded-xl p-3 mb-1 text-foreground h-20"
+                className="border border-border bg-card rounded-xl p-3 mb-1 text-foreground h-20 font-medium"
                 style={{ textAlignVertical: "top" }}
               />
 
               {errors._root ? (
-                <Text className="text-xs text-destructive mb-2 mt-1">
+                <Text className="text-xs text-destructive mb-2 mt-1 font-medium">
                   {errors._root}
                 </Text>
               ) : (
@@ -592,22 +649,24 @@ export default function FieldManagerProjectDetail() {
               )}
             </ScrollView>
 
-            <HStack className="gap-x-2 mt-3">
+            <HStack className="gap-x-2 mt-4">
               <TouchableOpacity
                 onPress={() => {
                   setModalOpen(false);
                   resetForm();
                 }}
-                className="flex-1 py-3 rounded-xl items-center border border-border"
+                className="flex-1 py-3.5 rounded-xl items-center border border-border bg-card"
               >
-                <Text className="text-sm font-semibold">Cancel</Text>
+                <Text className="text-sm font-bold text-foreground">
+                  Cancel
+                </Text>
               </TouchableOpacity>
               <TouchableOpacity
                 onPress={handleSubmit}
                 disabled={submit.isPending}
-                className="flex-1 py-3 rounded-xl items-center bg-primary"
+                className="flex-1 py-3.5 rounded-xl items-center bg-foreground border border-border"
               >
-                <Text className="text-sm font-semibold text-white">
+                <Text className="text-sm font-bold text-background">
                   {submit.isPending ? "Submitting..." : "Submit for Approval"}
                 </Text>
               </TouchableOpacity>
@@ -616,16 +675,16 @@ export default function FieldManagerProjectDetail() {
         </Box>
       </Modal>
 
-      {/* Mode / Paid For / Transfer-To Picker */}
+      {/* Dynamic Native Custom Variant Select Picker */}
       <Modal
         visible={!!pickerFor}
         animationType="slide"
         transparent
         onRequestClose={() => setPickerFor(null)}
       >
-        <Box className="flex-1 justify-end bg-black/40">
-          <Box className="bg-background rounded-t-3xl p-5 max-h-[70%]">
-            <Heading className="text-base font-bold mb-4">
+        <Box className="flex-1 justify-end bg-black/50">
+          <Box className="bg-background rounded-t-3xl p-5 max-h-[70%] border-t border-border/40">
+            <Heading className="text-base font-bold mb-4 text-foreground font-poppins">
               {pickerFor === "mode"
                 ? "Select Payment Mode"
                 : pickerFor === "paidFor"
@@ -633,10 +692,10 @@ export default function FieldManagerProjectDetail() {
                   : "Select Field Manager"}
             </Heading>
             <ScrollView showsVerticalScrollIndicator={false}>
-              <VStack space="sm" className="gap-y-2 pb-2">
+              <VStack space="sm" className="gap-y-2 pb-4">
                 {pickerFor === "transferTo" ? (
                   transferTargets.length === 0 ? (
-                    <Text className="text-sm text-muted-foreground text-center py-6">
+                    <Text className="text-sm text-muted-foreground text-center py-6 font-medium">
                       No other active field managers available
                     </Text>
                   ) : (
@@ -651,12 +710,12 @@ export default function FieldManagerProjectDetail() {
                           }));
                           setPickerFor(null);
                         }}
-                        className="p-4 border border-border rounded-xl bg-card"
+                        className="p-4 border border-border rounded-xl bg-card shadow-sm"
                       >
-                        <Text className="text-sm font-semibold text-foreground">
+                        <Text className="text-sm font-bold text-foreground">
                           {fm.fullName}
                         </Text>
-                        <Text className="text-xs text-muted-foreground">
+                        <Text className="text-xs text-muted-foreground font-medium mt-0.5">
                           @{fm.userName}
                         </Text>
                       </TouchableOpacity>
@@ -682,9 +741,9 @@ export default function FieldManagerProjectDetail() {
                           }
                           setPickerFor(null);
                         }}
-                        className="p-4 border border-border rounded-xl bg-card"
+                        className="p-4 border border-border rounded-xl bg-card shadow-sm"
                       >
-                        <Text className="text-sm font-semibold text-foreground">
+                        <Text className="text-sm font-bold text-foreground">
                           {opt.label}
                         </Text>
                       </TouchableOpacity>

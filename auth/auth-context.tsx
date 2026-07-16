@@ -33,21 +33,29 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [isLoading, setIsLoading] = useState(true);
 
   const logout = async () => {
-    await AsyncStorage.removeItem("accessToken");
-    await AsyncStorage.removeItem("user");
+    await AsyncStorage.multiRemove(["accessToken", "user"]);
     setUser(null);
   };
 
   useEffect(() => {
+    let isMounted = true;
+
     (async () => {
       try {
-        const storedUser = await AsyncStorage.getItem("user");
-        const storedToken = await AsyncStorage.getItem("accessToken");
-        if (storedUser && storedToken) {
-          setUser(JSON.parse(storedUser));
+        const [storedUser, storedToken] = await AsyncStorage.multiGet([
+          "user",
+          "accessToken",
+        ]);
+        const userValue = storedUser[1];
+        const tokenValue = storedToken[1];
+
+        if (userValue && tokenValue && isMounted) {
+          setUser(JSON.parse(userValue));
         }
+      } catch (err) {
+        console.warn("Auth hydration failed:", err);
       } finally {
-        setIsLoading(false);
+        if (isMounted) setIsLoading(false);
       }
     })();
 
@@ -55,6 +63,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       await logout();
       router.replace("/login");
     });
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const login = async (data: LoginPayload) => {
@@ -66,7 +78,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       role: response.user.role as Role,
       superAdmin: response.user.superAdmin,
     };
-    await AsyncStorage.setItem("user", JSON.stringify(loggedInUser));
+
+    await AsyncStorage.multiSet([
+      ["user", JSON.stringify(loggedInUser)],
+      ["accessToken", response.accessToken],
+    ]);
+
     setUser(loggedInUser);
   };
 

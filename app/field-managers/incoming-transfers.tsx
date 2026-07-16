@@ -1,18 +1,20 @@
+// modules/field-manager/incoming-transfers.tsx
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import { getIncomingTransfers, respondToTransfer } from "@/server/expense";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
-import { ArrowLeft, Check, X } from "lucide-react-native";
+import { ArrowLeft, Check } from "lucide-react-native";
 import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 
 function transferStatusColor(status: string) {
-  if (status === "ACCEPTED") return "text-green-600 bg-green-100";
-  if (status === "REJECTED") return "text-red-600 bg-red-100";
-  return "text-amber-600 bg-amber-100";
+  if (status === "ACCEPTED") return "text-emerald-500 bg-secondary";
+  if (status === "REJECTED") return "text-red-500 bg-secondary";
+  return "text-amber-500 bg-secondary";
 }
 
 export default function IncomingTransfersScreen() {
@@ -40,27 +42,29 @@ export default function IncomingTransfersScreen() {
     (t: any) => t.transferStatus !== "PENDING",
   );
 
+  const foreground = useThemeColor("foreground");
+
   return (
     <Box className="flex-1 bg-background">
-      <HStack className="items-center gap-x-3 mb-5 border-b border-border pb-4">
+      <HStack className="items-center gap-x-3 mb-5 border-b border-border pb-4 pt-2">
         <TouchableOpacity
           onPress={() => router.back()}
-          className="p-2 bg-secondary rounded-xl border border-border"
+          className="p-2 bg-card rounded-xl border border-border shadow-sm"
         >
-          <ArrowLeft size={16} color="rgb(var(--foreground))" />
+          <ArrowLeft size={16} color={foreground} />
         </TouchableOpacity>
-        <Heading className="text-lg font-bold text-foreground">
+        <Heading className="text-lg font-bold text-foreground font-poppins">
           Incoming Transfers
         </Heading>
       </HStack>
 
       {isLoading ? (
         <Box className="flex-1 items-center justify-center">
-          <ActivityIndicator color="rgb(var(--primary))" />
+          <ActivityIndicator className="text-foreground" />
         </Box>
       ) : !transfers || transfers.length === 0 ? (
         <Box className="flex-1 items-center justify-center">
-          <Text className="text-sm text-muted-foreground">
+          <Text className="text-sm text-muted-foreground font-medium">
             No transfers sent to you yet
           </Text>
         </Box>
@@ -68,43 +72,43 @@ export default function IncomingTransfersScreen() {
         <ScrollView showsVerticalScrollIndicator={false}>
           {pending.length > 0 ? (
             <>
-              <Text className="text-xs font-semibold text-muted-foreground mb-2 uppercase">
+              <Text className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">
                 Pending your response
               </Text>
               <VStack space="md" className="gap-y-2.5 mb-6">
                 {pending.map((t: any) => (
                   <Box
                     key={t.id}
-                    className="w-full bg-card border border-border p-4 rounded-2xl"
+                    className="w-full bg-card border border-border/70 p-4 rounded-2xl shadow-sm"
                   >
                     <HStack className="justify-between items-start mb-1">
-                      <Text className="text-sm font-bold">
+                      <Text className="text-base font-bold text-foreground">
                         ₹{t.submittedAmount}
                       </Text>
-                      <Box className="px-2 py-1 rounded-md bg-amber-100">
-                        <Text className="text-[10px] font-bold uppercase text-amber-600">
-                          Pending
+                      <Box className="px-2 py-0.5 rounded-md bg-secondary">
+                        <Text className="text-[10px] font-bold text-amber-500">
+                          Pending For Approval
                         </Text>
                       </Box>
                     </HStack>
-                    <Text className="text-xs text-muted-foreground mb-1">
+                    <Text className="text-xs text-muted-foreground font-medium mb-1">
                       From {t.fieldManager?.fullName} · {t.project?.name}
                     </Text>
                     {t.description ? (
-                      <Text className="text-xs text-muted-foreground mb-2">
+                      <Text className="text-xs text-foreground/80 my-1 bg-background/50 p-2 rounded-lg border border-border/40">
                         {t.description}
                       </Text>
                     ) : null}
-                    <HStack className="gap-x-2 mt-1">
+                    <HStack className="gap-x-2 mt-2">
                       <TouchableOpacity
                         onPress={() =>
                           respond.mutate({ id: t.id, accept: true })
                         }
                         disabled={respond.isPending}
-                        className="flex-1 bg-primary py-2 rounded-lg items-center flex-row justify-center gap-x-1"
+                        className="flex-1 bg-foreground py-2.5 rounded-xl items-center flex-row justify-center gap-x-1 border border-border"
                       >
-                        <Check size={14} color="white" />
-                        <Text className="text-white text-xs font-semibold">
+                        <Check size={14} className="text-background" />
+                        <Text className="text-background text-xs font-bold">
                           Accept
                         </Text>
                       </TouchableOpacity>
@@ -113,10 +117,9 @@ export default function IncomingTransfersScreen() {
                           respond.mutate({ id: t.id, accept: false })
                         }
                         disabled={respond.isPending}
-                        className="flex-1 bg-destructive/10 py-2 rounded-lg items-center flex-row justify-center gap-x-1"
+                        className="flex-1 bg-secondary py-2.5 rounded-xl items-center flex-row justify-center gap-x-1 border border-border"
                       >
-                        <X size={14} color="rgb(var(--destructive))" />
-                        <Text className="text-destructive text-xs font-semibold">
+                        <Text className="text-destructive text-xs font-bold">
                           Reject
                         </Text>
                       </TouchableOpacity>
@@ -129,28 +132,28 @@ export default function IncomingTransfersScreen() {
 
           {resolved.length > 0 ? (
             <>
-              <Text className="text-xs font-semibold text-muted-foreground mb-2 uppercase">
+              <Text className="text-xs font-bold text-muted-foreground mb-3 uppercase tracking-wider">
                 Past transfers
               </Text>
-              <VStack space="md" className="gap-y-2.5">
+              <VStack space="md" className="gap-y-2.5 pb-6">
                 {resolved.map((t: any) => (
                   <Box
                     key={t.id}
-                    className="w-full bg-card border border-border p-4 rounded-2xl"
+                    className="w-full bg-card border border-border/70 p-4 rounded-2xl shadow-sm"
                   >
                     <HStack className="justify-between items-start mb-1">
-                      <Text className="text-sm font-bold">
+                      <Text className="text-base font-bold text-foreground">
                         ₹{t.submittedAmount}
                       </Text>
                       <Box
-                        className={`px-2 py-1 rounded-md ${transferStatusColor(t.transferStatus)}`}
+                        className={`px-2 py-0.5 rounded-md ${transferStatusColor(t.transferStatus)}`}
                       >
-                        <Text className="text-[10px] font-bold uppercase">
+                        <Text className="text-[10px] font-bold uppercase tracking-wider">
                           {t.transferStatus}
                         </Text>
                       </Box>
                     </HStack>
-                    <Text className="text-xs text-muted-foreground">
+                    <Text className="text-xs text-muted-foreground font-medium">
                       From {t.fieldManager?.fullName} · {t.project?.name}
                     </Text>
                   </Box>

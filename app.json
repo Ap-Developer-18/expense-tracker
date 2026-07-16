@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "expense-tracker-app",
+    "name": "Imprestbook",
     "slug": "expense-tracker-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -8,16 +8,16 @@
     "scheme": "expensetrackerapp",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon"
+      "icon": "./assets/images/icon.png",
+      "bundleIdentifier": "com.amanpunia-01.expensetrackerapp"
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/front-logo.png",
+        "backgroundColor": "#FFFFFF"
       },
-      "predictiveBackGestureEnabled": false
+      "predictiveBackGestureEnabled": false,
+      "package": "com.amanpunia_01.expensetrackerapp"
     },
     "web": {
       "bundler": "metro",
@@ -29,9 +29,9 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#208AEF",
+          "backgroundColor": "#18181b",
           "image": "./assets/images/splash-icon.png",
-          "imageWidth": 76
+          "imageWidth": 180
         }
       ],
       "expo-font"
@@ -39,6 +39,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "280eee03-6d72-4e83-b920-c1696ebfb209"
+      }
     }
   }
 }

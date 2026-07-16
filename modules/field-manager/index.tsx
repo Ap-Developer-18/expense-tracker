@@ -5,6 +5,7 @@ import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import { getMyProjectsAsFieldManager } from "@/server/assignment";
 import { getIncomingTransfers, getMyExpenses } from "@/server/expense";
 import { useQuery } from "@tanstack/react-query";
@@ -61,37 +62,55 @@ export default function FieldManagerDashboard() {
   const totalReimbursed = stats.reimbursed + incomingReimbursed;
   const receivable = stats.approved - totalReimbursed;
 
+  const mutedForground = useThemeColor("mutedForeground");
+
   return (
-    <Box className="flex-1 bg-background">
+    <Box className="flex-1 bg-background pt-2">
       <VStack space="xs" className="mb-5">
-        <Heading className="text-xl font-semibold">
+        <Text className="text-xs text-muted-foreground font-medium">
+          Overview
+        </Text>
+        <Heading className="text-2xl font-bold text-foreground font-poppins">
           Welcome {user?.fullName || "Field Manager"}
         </Heading>
       </VStack>
 
-      <Box className="bg-card border border-border rounded-2xl p-5 mb-4">
-        <HStack className="justify-between mb-3">
+      {/* Premium Elegant Card with Soft Border */}
+      <Box className="bg-card border border-border/70 rounded-2xl p-5 mb-4 shadow-sm">
+        <HStack className="justify-between mb-4 border-b border-border/40 pb-3.5">
           <VStack>
-            <Text className="text-xs text-muted-foreground">Submitted</Text>
-            <Text className="text-base font-bold">₹{stats.submitted}</Text>
+            <Text className="text-xs font-semibold text-muted-foreground">
+              Submitted
+            </Text>
+            <Text className="text-xl font-bold text-foreground mt-1">
+              ₹{stats.submitted}
+            </Text>
           </VStack>
-          <VStack>
-            <Text className="text-xs text-muted-foreground">Approved</Text>
-            <Text className="text-base font-bold">₹{stats.approved}</Text>
+          <VStack className="items-end">
+            <Text className="text-xs font-semibold text-muted-foreground">
+              Approved
+            </Text>
+            <Text className="text-xl font-bold text-foreground mt-1">
+              ₹{stats.approved}
+            </Text>
           </VStack>
         </HStack>
         <HStack className="justify-between">
           <VStack>
-            <Text className="text-xs text-muted-foreground">Reimbursed</Text>
-            <Text className="text-base font-bold">₹{totalReimbursed}</Text>
+            <Text className="text-xs font-semibold text-muted-foreground">
+              Reimbursed
+            </Text>
+            <Text className="text-xl font-bold text-foreground mt-1">
+              ₹{totalReimbursed}
+            </Text>
           </VStack>
-          <VStack>
-            <Text className="text-xs text-muted-foreground">
-              {receivable < 0 ? "Payable" : "Receivable"}
+          <VStack className="items-end">
+            <Text className="text-xs font-semibold text-muted-foreground">
+              {receivable < 0 ? "Payable to firm" : "Receivable amount"}
             </Text>
             <Text
-              className={`text-base font-bold ${
-                receivable < 0 ? "text-red-600" : "text-green-600"
+              className={`text-xl font-bold mt-1 ${
+                receivable < 0 ? "text-red-500" : "text-emerald-500"
               }`}
             >
               ₹{Math.abs(receivable)}
@@ -100,19 +119,21 @@ export default function FieldManagerDashboard() {
         </HStack>
       </Box>
 
+      {/* Modern Soft Transfer Action Bar */}
       <TouchableOpacity
         onPress={() => router.push("/field-managers/incoming-transfers")}
-        className="w-full bg-card border border-border rounded-2xl p-4 mb-6 flex-row items-center justify-between"
+        activeOpacity={0.7}
+        className="w-full bg-card border border-border/80 rounded-2xl p-4 mb-6 flex-row items-center justify-between shadow-sm"
       >
         <HStack className="items-center gap-x-3">
-          <Box className="size-10 rounded-xl bg-primary/10 items-center justify-center">
-            <ArrowRightLeft size={18} color="rgb(var(--primary))" />
+          <Box className="size-10 rounded-xl bg-secondary items-center justify-center border border-border/20">
+            <ArrowRightLeft size={18} color={mutedForground} />
           </Box>
           <VStack>
-            <Text className="text-sm font-semibold text-foreground">
+            <Text className="text-sm font-bold text-foreground">
               Incoming Transfers
             </Text>
-            <Text className="text-xs text-muted-foreground">
+            <Text className="text-xs text-muted-foreground mt-0.5">
               {pendingTransfersCount > 0
                 ? `${pendingTransfersCount} waiting for your response`
                 : "No pending transfers"}
@@ -121,31 +142,33 @@ export default function FieldManagerDashboard() {
         </HStack>
         <HStack className="items-center gap-x-2">
           {pendingTransfersCount > 0 ? (
-            <Box className="min-w-6 h-6 px-1.5 rounded-full bg-destructive items-center justify-center">
-              <Text className="text-white text-xs font-bold">
+            <Box className="px-2.5 py-0.5 rounded-full bg-destructive items-center justify-center">
+              <Text className="text-white text-[10px] font-bold">
                 {pendingTransfersCount}
               </Text>
             </Box>
           ) : null}
-          <ChevronRight size={18} color="rgb(var(--muted-foreground))" />
+          <ChevronRight size={18} color={mutedForground} />
         </HStack>
       </TouchableOpacity>
 
-      <Heading className="text-sm font-semibold text-muted-foreground mb-3">
+      <Heading className="text-sm font-bold text-muted-foreground mb-3 font-poppins">
         Your Projects
       </Heading>
 
       {isLoading ? (
-        <Box className="flex-1 items-center justify-center">
-          <ActivityIndicator color="rgb(var(--primary))" />
+        <Box className="flex-1 items-center justify-center py-8">
+          <ActivityIndicator className="text-foreground" />
         </Box>
       ) : !projects || projects.length === 0 ? (
-        <Box className="flex-1 items-center justify-center">
-          <Text className="text-sm text-muted-foreground">No Project Yet.</Text>
+        <Box className="flex-1 items-center justify-center py-12">
+          <Text className="text-sm text-muted-foreground font-medium">
+            No projects assigned yet.
+          </Text>
         </Box>
       ) : (
         <ScrollView showsVerticalScrollIndicator={false}>
-          <VStack space="md" className="gap-y-2.5">
+          <VStack space="md" className="gap-y-2.5 pb-6">
             {projects.map((assignment: any) => {
               const isEffectivelyActive =
                 assignment.isActive && assignment.project.isActive;
@@ -158,22 +181,23 @@ export default function FieldManagerDashboard() {
                       `/field-managers/projects/${assignment.project.id}`,
                     )
                   }
-                  className="w-full bg-card border border-border p-5 rounded-2xl flex-row justify-between items-center"
+                  activeOpacity={0.7}
+                  className="w-full bg-card border border-border/70 p-5 rounded-2xl flex-row justify-between items-center shadow-sm"
                 >
                   <VStack space="xs" className="flex-1">
                     <HStack className="items-center gap-x-2">
-                      <Text className="text-base font-semibold text-foreground">
+                      <Text className="text-base font-bold text-foreground font-poppins">
                         {assignment.project.name}
                       </Text>
                       <Box
-                        className={`px-1.5 py-0.5 rounded-md ${
-                          isEffectivelyActive ? "bg-primary/10" : "bg-muted"
+                        className={`px-2 py-0.5 rounded-md ${
+                          isEffectivelyActive ? "bg-secondary" : "bg-muted"
                         }`}
                       >
                         <Text
-                          className={`text-[10px] font-bold uppercase ${
+                          className={`text-[9px] font-bold ${
                             isEffectivelyActive
-                              ? "text-primary"
+                              ? "text-foreground"
                               : "text-muted-foreground"
                           }`}
                         >
@@ -181,17 +205,14 @@ export default function FieldManagerDashboard() {
                         </Text>
                       </Box>
                     </HStack>
-                    <HStack className="items-center gap-x-1">
-                      <MapPin size={12} color="rgb(var(--muted-foreground))" />
-                      <Text className="text-xs text-muted-foreground">
+                    <HStack className="items-center gap-x-1 mt-1">
+                      <MapPin size={12} color={mutedForground} />
+                      <Text className="text-xs text-muted-foreground font-medium">
                         {assignment.project.location}
                       </Text>
                     </HStack>
                   </VStack>
-                  <ChevronRight
-                    size={18}
-                    color="rgb(var(--muted-foreground))"
-                  />
+                  <ChevronRight size={18} color={mutedForground} />
                 </TouchableOpacity>
               );
             })}

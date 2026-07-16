@@ -1,19 +1,16 @@
+import NoDataIllustration from "@/assets/no-data.svg";
 import { Box } from "@/components/ui/box";
 import { Heading } from "@/components/ui/heading";
 import { HStack } from "@/components/ui/hstack";
 import { Text } from "@/components/ui/text";
 import { VStack } from "@/components/ui/vstack";
+import { useThemeColor } from "@/lib/theme-colors";
 import { getProjects } from "@/server/projects";
 import { Project } from "@/types/project";
 import { useQuery } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { ArrowLeft, Plus } from "lucide-react-native";
-import {
-  ActivityIndicator,
-  Image,
-  ScrollView,
-  TouchableOpacity,
-} from "react-native";
+import { ActivityIndicator, ScrollView, TouchableOpacity } from "react-native";
 
 function getLastActiveText(project: Project): string {
   if (project.isActive) return "Active now";
@@ -41,6 +38,7 @@ export default function ProjectsScreen() {
   });
 
   const hasProjects = !!projectsList && projectsList.length > 0;
+  const foreground = useThemeColor("foreground");
 
   return (
     <Box className="flex-1 bg-background">
@@ -50,7 +48,7 @@ export default function ProjectsScreen() {
             onPress={() => router.replace("/dashboard")}
             className="p-2 bg-secondary rounded-xl border border-border"
           >
-            <ArrowLeft size={16} color="rgb(var(--foreground))" />
+            <ArrowLeft size={16} color={foreground} />
           </TouchableOpacity>
           <Heading className="text-xl font-bold text-foreground">
             Projects
@@ -80,11 +78,7 @@ export default function ProjectsScreen() {
       ) : !hasProjects ? (
         <Box className="flex-1 items-center justify-center px-8">
           <VStack space="md" className="items-center gap-y-4">
-            <Image
-              source={require("@/assets/no-data.svg")}
-              className="w-80!"
-              resizeMode="contain"
-            />
+            <NoDataIllustration width={280} height={220} />
             <VStack space="xs" className="items-center gap-y-1">
               <Text className="text-base font-semibold text-foreground">
                 No projects yet
